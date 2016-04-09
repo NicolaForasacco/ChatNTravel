@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">ChatNTravel</string>
+
+    <string name="hello_world">Hello world!</string>
+    <string name="action_settings">Settings</string>
+    <string name="email">Email</string>
+    <string name="pwd">Password</string>
+    <string name="sign_up">Sign up</string>
+    <string name="login">Login</string>
+    <string name="repeat_pwd">Repeat password</string>
+    <string name="editprofile">Edit your profile</string>
+    <string name="waiting_delivery">Waiting for delivery..</string>
+    <string name="delivered">Delivered</string>
+
+    <string-array name="Country">
+        <item>State of Alaska</item>
+        <item>Republika e Shqipërisë</item>
+        <item>Algeria</item>
+        <item>Andorra</item>
+        <item>Angola</item>
+        <item>Anguilla</item>
+        <item>Antigua e Barbuda</item>
+        <item>Antille Olandesi</item>
+        <item>Italia</item>
+
+    </string-array>
+</resources>

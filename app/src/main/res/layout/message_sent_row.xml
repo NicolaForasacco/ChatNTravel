@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal" android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="3dp"
+
+    android:weightSum="7">
+
+    <LinearLayout
+        android:layout_marginLeft="15dp"
+        android:layout_width="0dp"
+        android:layout_weight="6"
+        android:gravity="right"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="2dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="2dp"
+            android:background="@drawable/user_message_backgound">
+
+            <TextView
+                android:id="@+id/textView_messageText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16dp"
+                android:paddingRight="5dp"
+                android:paddingLeft="5dp"
+                android:padding="2dp"
+                android:textColor="@color/windowBackground"
+                android:text="Ciao come stai? Che ne dici di trovarci domani? Sarebbe bello vero?"/>
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/messageState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/waiting_delivery"
+            android:textSize="10dp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textView_messageTime"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:layout_margin="5dp"
+        android:textSize="10dp"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:textColor="@color/colorDivider"
+        android:text="0:00"/>
+
+</LinearLayout>
