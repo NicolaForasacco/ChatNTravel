@@ -1,0 +1,249 @@
+package brickteamdevelopment.chatntravel.activity;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.support.design.widget.FloatingActionButton;
+import android.support.v7.app.AppCompatActivity;
+import android.support.v7.widget.Toolbar;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
+
+import brickteamdevelopment.chatntravel.R;
+import brickteamdevelopment.chatntravel.helper.AppConfig;
+import brickteamdevelopment.chatntravel.helper.AppController;
+import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
+import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.Utility;
+import brickteamdevelopment.chatntravel.model.UserItem;
+
+
+public class ProfileActivity extends AppCompatActivity {
+
+    private Toolbar toolbar;
+    private SQLiteHandler db;
+    private SessionManager session;
+    private TextView txvName;
+    private TextView txvCountry;
+    private TextView txvJob;
+    private TextView txvContactsNb;
+    private TextView txvAge;
+    private TextView txvVisited;
+    private TextView txvDescription;
+    private ImageView img;
+    private Button editBtn;
+    private AppConfig.ProfileType profileType;
+    private LinearLayout progress;
+    private FloatingActionButton fab;
+    private UserItem user;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        profileType = (AppConfig.ProfileType) getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
+
+        if(profileType==AppConfig.ProfileType.NEW_CONTACT){
+            setContentView(R.layout.details_fab_layout);
+        }else{
+            setContentView(R.layout.details_nofab_layout);
+        }
+
+
+        db=new SQLiteHandler(getApplicationContext());
+        session=new SessionManager(getApplicationContext());
+        componentInit();
+
+        if(profileType==AppConfig.ProfileType.LOGGED_USER){
+            user=db.getUserDetails(session.loggedUser());
+            showDetails();
+        }else {
+            int idUser=getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
+            getUserDetails(idUser);
+            user=db.getUserDetails(idUser);
+
+            if(user!=null){
+                showDetails();
+            }else {
+                ((LinearLayout)findViewById(R.id.details_layout)).setVisibility(View.INVISIBLE);
+                progress.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    public void showDetails(){
+        txvName.setText(user.name);
+        if(user.country!=null)
+            txvCountry.setText(user.country);
+
+        if(user.job.compareTo("")!=0)
+            txvJob.setText(user.job);
+
+        if(user.description.compareTo("")!=0)
+            txvDescription.setText(user.description);
+
+        if(user.birthYear>0)
+            txvAge.setText(String.valueOf(Calendar.getInstance().get(Calendar.YEAR)-user.birthYear));
+
+        if(user.visited.compareTo("")!=0)
+            txvVisited.setText(user.visited);
+
+        if(user.thumbnail.compareTo("")!=0&&user.thumbnail!=null)
+            img.setImageBitmap(Utility.getBitmap(user.thumbnail));
+        else
+            img.setImageResource(R.drawable.hoc);
+    }
+
+    public void componentInit(){
+
+        toolbar = (Toolbar) findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        getSupportActionBar().setHomeButtonEnabled(true);
+
+        txvName=(TextView)findViewById(R.id.name);
+        txvCountry=(TextView)findViewById(R.id.country);
+        txvJob=(TextView)findViewById(R.id.job);
+        txvDescription=(TextView)findViewById(R.id.description);
+        txvAge=(TextView)findViewById(R.id.age);
+        txvVisited=(TextView)findViewById(R.id.visited);
+        img=(ImageView)findViewById(R.id.image);
+
+        if(!(profileType==AppConfig.ProfileType.LOGGED_USER)) {
+            progress = (LinearLayout) findViewById(R.id.progress);
+            if(profileType==AppConfig.ProfileType.NEW_CONTACT){
+                fab=(FloatingActionButton)findViewById(R.id.fab);
+                fab.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (user.idUser != 0) {
+
+                            Bundle values = new Bundle();
+
+                            values.putInt(SQLiteHandler.KEY_USER_ID, user.idUser);
+                            values.putString(SQLiteHandler.KEY_NAME, user.name);
+                            values.putString(SQLiteHandler.KEY_COUNTRY, user.country);
+                            values.putString(SQLiteHandler.KEY_JOB, user.job);
+                            values.putString(SQLiteHandler.KEY_VISITED, user.visited);
+                            values.putString(SQLiteHandler.KEY_DESCRIPTION, user.description);
+                            values.putInt(SQLiteHandler.KEY_BYEAR, user.birthYear);
+                            values.putInt(SQLiteHandler.KEY_ID_DETAILS, user.idDetails);
+                            values.putString(SQLiteHandler.KEY_THUMBNAIL, user.thumbnail);
+
+                            Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
+                            intent.putExtra("user", values);
+                            intent.putExtra("isNewChat", true);
+                            startActivity(intent);
+                        }
+                    }
+                });
+            }
+        }else {
+
+            editBtn = (Button) findViewById(R.id.edit);
+            editBtn.setVisibility(View.VISIBLE);
+
+            editBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
+                    startActivity(intent);
+                    Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+                }
+            });
+        }
+    }
+
+    public void getUserDetails(final int idUser){
+        final String tag_string_req = "getUserDetails";
+
+        StringRequest strReq = new StringRequest(Request.Method.POST,
+                AppConfig.URL_DETAILS, new Response.Listener<String>() {
+
+            @Override
+            public void onResponse(String response) {
+                progress.setVisibility(View.GONE);
+                ((LinearLayout)findViewById(R.id.details_layout)).setVisibility(View.VISIBLE);
+                try {
+                    JSONObject jObj = new JSONObject(response);
+                    boolean error = jObj.getBoolean("error");
+                    if (!error) {
+                        JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
+
+                        String name=jObj.getString(SQLiteHandler.KEY_NAME);
+                        int idDetails=details.getInt(SQLiteHandler.KEY_ID_DETAILS);
+                        String description=details.getString(SQLiteHandler.KEY_DESCRIPTION);
+                        String job = details.getString(SQLiteHandler.KEY_JOB);
+                        String visited=details.getString(SQLiteHandler.KEY_VISITED);
+                        String thumbnail=details.getString(SQLiteHandler.KEY_THUMBNAIL);
+                        int birthYear=(!details.isNull(SQLiteHandler.KEY_BYEAR))?details.getInt(SQLiteHandler.KEY_BYEAR):0;
+                        String country=details.getString(SQLiteHandler.KEY_COUNTRY);
+
+                        user=new UserItem(idUser,idDetails,name,country,description,job,visited,"",thumbnail,birthYear);
+                        db.updateDetails(user);
+                        showDetails();
+
+                    } else {
+                        String errorMsg = jObj.getString("error_msg");
+                        Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
+                    }
+                } catch (JSONException e) {}
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(getApplicationContext(),error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }) {
+            @Override
+            protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("tag", tag_string_req);
+                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(idUser));
+                return params;
+            }
+        };
+
+        AppController.getInstance().addToRequestQueue(strReq, tag_string_req, getApplicationContext());
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        switch (id)
+        {
+            case android.R.id.home:
+                super.onOptionsItemSelected(item);
+                this.finish();
+                Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
+                break;
+        }
+        return true;
+    }
+
+
+
+
+}
