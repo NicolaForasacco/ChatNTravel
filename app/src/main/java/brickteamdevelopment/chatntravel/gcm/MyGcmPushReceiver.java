@@ -100,15 +100,15 @@ public class MyGcmPushReceiver extends GcmListenerService {
                         JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
                         UserItem user=new UserItem();
-                        user.idUser=idUser;
-                        user.name = jObj.getString(SQLiteHandler.KEY_NAME);
-                        user.idDetails = details.getInt(SQLiteHandler.KEY_ID_DETAILS);
-                        user.description=details.getString(SQLiteHandler.KEY_DESCRIPTION);
-                        user.job = details.getString(SQLiteHandler.KEY_JOB);
-                        user.visited=details.getString(SQLiteHandler.KEY_VISITED);
-                        user.thumbnail=details.getString(SQLiteHandler.KEY_THUMBNAIL);
-                        user.birthYear=(!details.isNull(SQLiteHandler.KEY_BYEAR))?details.getInt(SQLiteHandler.KEY_BYEAR):0;
-                        user.country=details.getString(SQLiteHandler.KEY_COUNTRY);
+                        user.setIdUser(idUser);
+                        user.setName(jObj.getString(SQLiteHandler.KEY_NAME));
+                        user.setIdDetails(details.getInt(SQLiteHandler.KEY_ID_DETAILS));
+                        user.setDescription(details.getString(SQLiteHandler.KEY_DESCRIPTION));
+                        user.setJob(details.getString(SQLiteHandler.KEY_JOB));
+                        user.setVisited(details.getString(SQLiteHandler.KEY_VISITED));
+                        user.setThumbnail(details.getString(SQLiteHandler.KEY_THUMBNAIL));
+                        user.setBirthYear((details.isNull(SQLiteHandler.KEY_BYEAR))?details.getInt(SQLiteHandler.KEY_BYEAR):0);
+                        user.setCountry(details.getString(SQLiteHandler.KEY_COUNTRY));
 
                         db.insertMessage(idUser,user,message,sendedAt);
                         sessionManager.addNotification(idUser);
@@ -145,7 +145,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
         List<ChatItem> chatList= db.getChatList();
         for(int i=0;i<chatList.size();i++){
-            int newMessages=sessionManager.getNotificationNumber(chatList.get(i).idRecipient);
+            int newMessages=sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
             if(newMessages>0){
                 numeroTotMessaggi+=newMessages;
                 numeroTotChat++;
@@ -155,7 +155,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
         NotificationManager notificationManager= (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-        CharSequence contentTitle=(numeroTotChat<2)? db.getUserDetails(idChat).name:getString(R.string.app_name);
+        CharSequence contentTitle=(numeroTotChat<2)? db.getUserDetails(idChat).getName():getString(R.string.app_name);
 
         CharSequence contentText="";
 
@@ -180,7 +180,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
                 resultIntent, PendingIntent.FLAG_ONE_SHOT);
 
         Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        Bitmap bitmap=(numeroTotChat<2)?Utility.getBitmap(chatList.get(0).thumbnail): BitmapFactory.decodeResource(getResources(),R.mipmap.ic_launcher) ;
+        Bitmap bitmap=(numeroTotChat<2)?Utility.getBitmap(chatList.get(0).getThumbnail()): BitmapFactory.decodeResource(getResources(),R.mipmap.ic_launcher) ;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
                 .setSmallIcon(R.drawable.hoc)

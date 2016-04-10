@@ -16,9 +16,6 @@ import brickteamdevelopment.chatntravel.R;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
 
-/**
- * Created by Strike on 21/03/2016.
- */
 
 public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapter.MyViewHolder> {
 
@@ -74,11 +71,11 @@ public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapte
     @Override
     public void onBindViewHolder(MyViewHolder holder, int position) {
         UserItem current = data.get(position);
-        holder.contactName.setText(current.name);
-        holder.country.setText(current.country);
+        holder.contactName.setText(current.getName());
+        holder.country.setText(current.getCountry());
 
-        if(current.thumbnail.compareTo("")!=0&&current.thumbnail!=null){
-            holder.contactImage.setImageBitmap(Utility.getBitmap(current.thumbnail));
+        if(current.thumbnailIsNotNull()){
+            holder.contactImage.setImageBitmap(Utility.getBitmap(current.getThumbnail()));
         }else {
             holder.contactImage.setImageResource(R.drawable.hoc);
         }

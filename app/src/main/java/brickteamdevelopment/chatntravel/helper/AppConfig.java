@@ -14,6 +14,10 @@ public class AppConfig {
     public static String TAG="tag";
     public static String SIGNUP_TAG="signup";
     public static String SEARCH_TAG="search";
+    public static String GET_DETAILS_TAG="getUserDetails";
+    public static String UPDATE_DETAILS_TAG="updateDetails";
+    public static String SEND_TAG="send";
+
 
     public static String IS_NEW_CHAT="isNewChat";
 

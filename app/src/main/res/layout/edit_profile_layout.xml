@@ -16,6 +16,7 @@
     <LinearLayout
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         android:orientation="vertical" android:layout_width="match_parent"
+        android:gravity="center"
         android:layout_height="match_parent"
         android:weightSum="3">
 
@@ -28,50 +29,112 @@
             android:layout_weight="1"/>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="2"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:layout_margin="10dp">
 
             <EditText
                 android:id="@+id/name"
                 android:singleLine="true"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="name"/>
+                android:hint="name"
+                android:paddingBottom="20dp"
+                android:paddingTop="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"/>
 
             <EditText
                 android:id="@+id/job"
                 android:singleLine="true"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="job"/>
-
-            <Spinner
-                android:id="@+id/spinner_birth"
-                android:dropDownSelector="#ff00796b"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:hint="job"
+                android:paddingBottom="20dp"
+                android:paddingTop="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"/>
 
             <EditText
                 android:id="@+id/description"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="description"
-                android:inputType="textMultiLine"/>
+                android:inputType="textMultiLine"
+                android:paddingBottom="20dp"
+                android:paddingTop="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"/>
 
             <EditText
                 android:id="@+id/visited"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:hint="place visited"
-                android:singleLine="true"/>
-
-            <Spinner
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/spinner_country"
-                android:dropDownSelector="#ff00796b" />
+                android:hint="place visited"
+                android:singleLine="true"
+                android:paddingBottom="20dp"
+                android:paddingTop="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Country"
+                        android:textStyle="bold"
+                        android:textColor="@color/black"
+                        android:textSize="13dp"
+                        android:layout_margin="5dp"/>
+
+                    <Spinner
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/spinner_country"
+                        android:dropDownSelector="#ff00796b" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Year of birth"
+                        android:textStyle="bold"
+                        android:textColor="@color/black"
+                        android:textSize="13dp"
+                        android:layout_margin="5dp" />
+
+                    <Spinner
+                        android:id="@+id/spinner_birth"
+                        android:dropDownSelector="#ff00796b"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
         </LinearLayout>
 
     </LinearLayout>

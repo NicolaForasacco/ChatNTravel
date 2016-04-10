@@ -52,6 +52,7 @@ import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
 import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
 
@@ -71,6 +72,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private ProgressDialogManager dialog;
     private Spinner spinner_year;
+    private StringSpinnerAdapter spinnerNationAdapter;
+    private StringSpinnerAdapter spinnerBirthAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,23 +85,19 @@ public class EditProfileActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
 
+        db=new SQLiteHandler(getApplicationContext());
         session=new SessionManager(getApplicationContext());
-
-        Intent intent=getIntent();
-        int idUser=session.loggedUser();
-
         dialog=new ProgressDialogManager(EditProfileActivity.this);
 
-        db=new SQLiteHandler(getApplicationContext());
-
+        int idUser=session.loggedUser();
         user=db.getUserDetails(idUser);
-        componentInit();
 
+        componentInit();
     }
 
     public void componentInit(){
 
-        final StringSpinnerAdapter spinnerNationAdapter = new StringSpinnerAdapter(getApplicationContext());
+        spinnerNationAdapter = new StringSpinnerAdapter(getApplicationContext());
         spinnerNationAdapter.addItems(getNationsSpinnerData());
 
         spinner_nation = (Spinner)findViewById(R.id.spinner_country);
@@ -106,65 +105,66 @@ public class EditProfileActivity extends AppCompatActivity {
         spinner_nation.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                user.country = spinnerNationAdapter.getTitle(position);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-
-
-
-        final StringSpinnerAdapter spinnerBirthAdapter = new StringSpinnerAdapter(getApplicationContext());
-        spinnerBirthAdapter.addItems(getYearSpinnerData());
-
-        spinner_year=(Spinner)findViewById(R.id.spinner_birth);
-        spinner_year.setAdapter(spinnerBirthAdapter);
-        spinner_year.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                user.birthYear=Integer.parseInt(spinnerBirthAdapter.getTitle(position));
+                user.setCountry(spinnerNationAdapter.getTitle(position));
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        edt_name=(EditText)findViewById(R.id.name);
-        edt_description = (EditText) findViewById(R.id.description);
-        edt_job=(EditText)findViewById(R.id.job);
-        edt_visited=(EditText)findViewById(R.id.visited);
 
-        edt_name.setText(user.name);
-        edt_description.setText(user.description);
-        edt_job.setText(user.job);
-        edt_visited.setText(user.visited);
+        spinnerBirthAdapter = new StringSpinnerAdapter(getApplicationContext());
+        spinnerBirthAdapter.addItems(getYearSpinnerData());
 
-        if(user.country!=null) {
-            spinner_nation.setSelection(spinnerNationAdapter.getElementPosition(user.country));
-        }
+        spinner_year = (Spinner)findViewById(R.id.spinner_birth);
+        spinner_year.setAdapter(spinnerBirthAdapter);
+        spinner_year.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                user.setBirthYear(Integer.parseInt(spinnerBirthAdapter.getTitle(position)));
+            }
 
-        if(user.birthYear!=0){
-            spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf(user.birthYear)));
-        }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
 
-        imgView=(ImageView)findViewById(R.id.image);
+
+        edt_name = (EditText)findViewById(R.id.name);
+        edt_description = (EditText)findViewById(R.id.description);
+        edt_job = (EditText)findViewById(R.id.job);
+        edt_visited = (EditText)findViewById(R.id.visited);
+        imgView = (ImageView)findViewById(R.id.image);
+
         imgView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                loadImagefromGallery(v);
+                loadImagefromGallery();
             }
         });
 
-        if(user.image!=null&&user.image.compareTo("")!=0) {
-            imgView.setImageBitmap(Utility.getBitmap(user.image));
-        }
+        showDetails();
+    }
+
+    private void showDetails(){
+
+        edt_name.setText( user.getName() );
+        edt_description.setText( user.getDescription() );
+        edt_job.setText( user.getJob() );
+        edt_visited.setText( user.getVisited() );
+
+        if(user.countryIsNotNull())
+            spinner_nation.setSelection(spinnerNationAdapter.getElementPosition( user.getCountry() ));
+
+        if(user.birthYearIsValid())
+            spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf( user.getBirthYear() )));
+
+        if(user.imageIsNotNull())
+            imgView.setImageBitmap(Utility.getBitmap( user.getImage() ));
     }
 
     private static int RESULT_LOAD_IMG = 1;
 
-    public void loadImagefromGallery(View view) {
+    public void loadImagefromGallery() {
         // Create intent to Open Image applications like Gallery, Google Photos
         Intent galleryIntent = new Intent(Intent.ACTION_PICK,
                 android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
@@ -184,97 +184,92 @@ public class EditProfileActivity extends AppCompatActivity {
                 Uri selectedImage = data.getData();
                 String[] filePathColumn = { MediaStore.Images.Media.DATA };
 
-                // Get the cursor
-                Cursor cursor = getContentResolver().query(selectedImage,
-                        filePathColumn, null, null, null);
-                // Move to first row
+                Cursor cursor = getContentResolver().query( selectedImage, filePathColumn, null, null, null);
                 cursor.moveToFirst();
 
                 int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
                 String imgDecodableString = cursor.getString(columnIndex);
                 cursor.close();
 
-                Bitmap scaledBitmap=Utility.createScaledBitmap(imgDecodableString);
-                // Set the Image in ImageView after decoding the String
+                Bitmap scaledBitmap = Utility.createScaledBitmap(imgDecodableString);
+
                 imgView.setImageBitmap(scaledBitmap);
 
-
-                user.image=Utility.getImageStringFromScaledBitmap(scaledBitmap);
-                user.thumbnail=Utility.getThumbnailStringFromScaledBitmap(scaledBitmap);
+                user.setImage(Utility.getImageStringFromScaledBitmap(scaledBitmap));
+                user.setThumbnail(Utility.getThumbnailStringFromScaledBitmap(scaledBitmap));
 
             } else {
-                Toast.makeText(this, "You haven't picked Image",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "You haven't picked Image", Toast.LENGTH_LONG).show();
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Something went wrong", Toast.LENGTH_LONG)
-                    .show();
+            Toast.makeText(this, "Something went wrong", Toast.LENGTH_LONG).show();
         }
-
     }
 
     public void updateDetails(){
-        final int idUser=session.loggedUser();
-        final String tag_string_req = "updateDetails";
-        //generate random code number
-        dialog.setMessage("udateDetails");
 
+        dialog.setMessage("udateDetails");
         dialog.show();
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_DETAILS, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
+
                 dialog.hide();
                 try {
+
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
+
                     if (!error) {
-                        JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
-                        user.idDetails=details.getInt(SQLiteHandler.KEY_ID_DETAILS);
-                        user.description=details.getString(SQLiteHandler.KEY_DESCRIPTION);
-                        user.job=details.getString(SQLiteHandler.KEY_JOB);
-                        user.visited=details.getString(SQLiteHandler.KEY_VISITED);
-                        user.birthYear=details.getInt(SQLiteHandler.KEY_BYEAR);
-                        user.country=details.getString(SQLiteHandler.KEY_COUNTRY);
-                        user.thumbnail=details.getString(SQLiteHandler.KEY_THUMBNAIL);
+                        JSONObject details = jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
+                        user.setIdDetails( details.getInt( SQLiteHandler.KEY_ID_DETAILS));
+                        user.setDescription( details.getString( SQLiteHandler.KEY_DESCRIPTION));
+                        user.setJob( details.getString( SQLiteHandler.KEY_JOB));
+                        user.setVisited( details.getString( SQLiteHandler.KEY_VISITED));
+                        user.setBirthYear( details.getInt( SQLiteHandler.KEY_BYEAR));
+                        user.setCountry( details.getString( SQLiteHandler.KEY_COUNTRY));
+                        user.setThumbnail( details.getString( SQLiteHandler.KEY_THUMBNAIL));
 
                         db.updateDetails(user);
-                        startActivity(new Intent(EditProfileActivity.this,MainActivity.class));
+
+                        startActivity( new Intent( EditProfileActivity.this, MainActivity.class));
                         finish();
                     } else {
                         String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
+                        Toast.makeText( getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
                     }
                 } catch (JSONException e) {}
             }
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(getApplicationContext(),error.getMessage(), Toast.LENGTH_LONG).show();
+                ToastManager.handleVolleyToast( getApplicationContext(), error);
                 dialog.hide();
             }
         }) {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
-                params.put("tag", tag_string_req);
-                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(idUser));
-                params.put(SQLiteHandler.KEY_NAME,user.name);
+                params.put(AppConfig.TAG, AppConfig.UPDATE_DETAILS_TAG);
 
-                params.put(SQLiteHandler.KEY_IMAGE,user.image);
-                params.put(SQLiteHandler.KEY_THUMBNAIL,user.thumbnail);
+                params.put( SQLiteHandler.KEY_USER_ID, String.valueOf(user.getIdUser()));
+                params.put( SQLiteHandler.KEY_NAME, user.getName());
+                params.put( SQLiteHandler.KEY_IMAGE, user.getImage());
+                params.put( SQLiteHandler.KEY_THUMBNAIL, user.getThumbnail());
+                params.put( SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
+                params.put( SQLiteHandler.KEY_JOB, user.getJob());
+                params.put( SQLiteHandler.KEY_BYEAR, String.valueOf(user.getBirthYear()));
+                params.put( SQLiteHandler.KEY_VISITED, user.getVisited());
+                params.put( SQLiteHandler.KEY_COUNTRY, user.getCountry());
 
-                params.put(SQLiteHandler.KEY_DESCRIPTION,user.description);
-                params.put(SQLiteHandler.KEY_JOB,user.job);
-                params.put(SQLiteHandler.KEY_BYEAR,String.valueOf(user.birthYear));
-                params.put(SQLiteHandler.KEY_VISITED,user.visited);
-                params.put(SQLiteHandler.KEY_COUNTRY,user.country);
                 return params;
             }
         };
+
         strReq.setRetryPolicy(new RetryPolicy() {
             @Override
             public int getCurrentTimeout() {
@@ -287,11 +282,10 @@ public class EditProfileActivity extends AppCompatActivity {
             }
 
             @Override
-            public void retry(VolleyError error) throws VolleyError {
-
-            }
+            public void retry(VolleyError error) throws VolleyError {}
         });
-        AppController.getInstance().addToRequestQueue(strReq, tag_string_req, getApplicationContext());
+
+        AppController.getInstance().addToRequestQueue( strReq, AppConfig.UPDATE_DETAILS_TAG, getApplicationContext());
     }
 
     @Override
@@ -307,12 +301,12 @@ public class EditProfileActivity extends AppCompatActivity {
         {
             case R.id.done:
 
-                user.name=((EditText)findViewById(R.id.name)).getText().toString();
-                user.description=((EditText)findViewById(R.id.description)).getText().toString();
-                user.job=((EditText)findViewById(R.id.job)).getText().toString();
-                user.visited=((EditText)findViewById(R.id.visited)).getText().toString();
-                updateDetails();
+                user.setName(((EditText)findViewById(R.id.name)).getText().toString());
+                user.setDescription(((EditText)findViewById(R.id.description)).getText().toString());
+                user.setJob(((EditText)findViewById(R.id.job)).getText().toString());
+                user.setVisited(((EditText)findViewById(R.id.visited)).getText().toString());
 
+                updateDetails();
                 break;
             case android.R.id.home:
                 super.onOptionsItemSelected(item);
@@ -331,24 +325,24 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private List<String> getYearSpinnerData(){
-        int year=Calendar.getInstance().get(Calendar.YEAR);
-        List<String> yearList=new ArrayList<String>();
 
-        for(int i=year;i>year-100;i--)
+        int year = Calendar.getInstance().get(Calendar.YEAR);
+        List<String> yearList = new ArrayList<String>();
+
+        for(int i = year; i > year - 100; i--)
             yearList.add(String.valueOf(i));
 
         return yearList;
     }
 
     private List<String> getNationsSpinnerData() {
-        List<String> list=new ArrayList<>();
-        String[] countries=getResources().getStringArray(R.array.Country);
 
-        for(int i=0;i<countries.length;i++)
+        List<String> list = new ArrayList<>();
+        String[] countries = getResources().getStringArray(R.array.Country);
+
+        for(int i = 0; i < countries.length; i++)
             list.add(countries[i]);
 
         return list;
     }
-
-
 }

@@ -43,67 +43,60 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     }
 
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
-        mOnItemCLickListener=onItemClickListener;
+        mOnItemCLickListener = onItemClickListener;
     }
+
     public void delete(int position) {
         data.remove(position);
         notifyItemRemoved(position);
     }
 
     public void setSended(int idMessage){
-        for(int i=0;i<data.size();i++){
-            if(data.get(i).idMessage==idMessage){
-                data.get(i).sended=true;
-            }
-        }
+
+        for(int i = 0; i < data.size(); i++)
+            if(data.get(i).getIdMessage()==idMessage)
+                data.get(i).setSended(true);
     }
 
     public void insert(MessageItem m){
-        if(data.size()==0){
-            data=new ArrayList<MessageItem>();
+
+        if(data.size() == 0){
+            data = new ArrayList<MessageItem>();
             data.add(m);
         }else {
             data.add(m);
         }
-
     }
+
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
-        View view=null;
-        MyViewHolder holder=null;
-
-        if(viewType==0)
+        View view;
+        if(viewType == 0)
             view = inflater.inflate(R.layout.message_sent_row, parent, false);
         else
             view = inflater.inflate(R.layout.message_group_row, parent, false);
 
-        holder = new MyViewHolder(view);
-
+        MyViewHolder holder = new MyViewHolder(view);
 
         return holder;
     }
 
     @Override
     public void onBindViewHolder(MyViewHolder holder, int position) {
+
         MessageItem current = data.get(position);
-        if(current.idSender!=current.idChat){
-
-            if(current.sended)
+        if(current.getIdSender() != current.getIdChat())
+            if(current.getSended())
                holder.messageState.setText(context.getResources().getString(R.string.delivered));
-       }
 
-        holder.messageText.setText(current.text);
-        holder.messageTime.setText(Utility.getTimeStamp(current.sendedAt));
+        holder.messageText.setText(current.getText());
+        holder.messageTime.setText(Utility.getTimeStamp(current.getSendedAt()));
     }
-
-
-
-
 
     @Override
     public int getItemViewType(int position) {
-        if(data.get(position).idSender==data.get(position).idChat)
+        if(data.get(position).getIdSender()==data.get(position).getIdChat())
             return 1;
        else
            return 0;
@@ -126,9 +119,9 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
 
-            messageText=(TextView)itemView.findViewById(R.id.textView_messageText);
-            messageTime=(TextView)itemView.findViewById(R.id.textView_messageTime);
-            messageState=(TextView)itemView.findViewById(R.id.messageState);
+            messageText = (TextView)itemView.findViewById(R.id.textView_messageText);
+            messageTime = (TextView)itemView.findViewById(R.id.textView_messageTime);
+            messageState = (TextView)itemView.findViewById(R.id.messageState);
         }
 
         @Override
