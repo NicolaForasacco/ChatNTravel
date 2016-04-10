@@ -115,6 +115,8 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         onCreate(db);
     }
 
+    //endregion
+
     public boolean isUserExists(int idUser){
         SQLiteDatabase db = getWritableDatabase();
         String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
@@ -171,48 +173,48 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
 
         String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
-        Cursor cursor=db.rawQuery(query, new String[]{Integer.toString(user.idUser)});
+        Cursor cursor=db.rawQuery(query, new String[]{Integer.toString(user.getIdUser())});
         cursor.moveToFirst();
 
         if(cursor.getCount()>0) {
 
-            values.put(KEY_NAME,user.name);
-            db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.idUser)});
+            values.put(KEY_NAME,user.getName());
+            db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
 
             cursor.moveToFirst();
             int idDet=cursor.getInt(cursor.getColumnIndex(KEY_ID_DETAILS));
             if(idDet==-1){
 
                 values=new ContentValues();
-                values.put(KEY_ID_DETAILS,user.idDetails);
-                values.put(KEY_DESCRIPTION,user.description);
-                values.put(KEY_JOB,user.job);
-                values.put(KEY_VISITED,user.visited);
-                values.put(KEY_IMAGE,user.image);
-                values.put(KEY_THUMBNAIL,user.thumbnail);
-                values.put(KEY_BYEAR,user.birthYear);
-                values.put(KEY_COUNTRY,user.country);
+                values.put(KEY_ID_DETAILS,user.getIdDetails());
+                values.put(KEY_DESCRIPTION,user.getDescription());
+                values.put(KEY_JOB,user.getJob());
+                values.put(KEY_VISITED,user.getVisited());
+                values.put(KEY_IMAGE,user.getImage());
+                values.put(KEY_THUMBNAIL,user.getThumbnail());
+                values.put(KEY_BYEAR,user.getBirthYear());
+                values.put(KEY_COUNTRY,user.getCountry());
 
                 db.insert(DETAILS_TABLE, null, values);
 
                 values=new ContentValues();
-                values.put(KEY_ID_DETAILS,user.idDetails);
-                db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.idUser)});
+                values.put(KEY_ID_DETAILS,user.getIdDetails());
+                db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
             }else {
 
                 values=new ContentValues();
-                values.put(KEY_DESCRIPTION,user.description);
-                values.put(KEY_JOB,user.job);
-                values.put(KEY_VISITED,user.visited);
-                values.put(KEY_IMAGE,user.image);
-                values.put(KEY_THUMBNAIL,user.thumbnail);
-                values.put(KEY_BYEAR,user.birthYear);
-                values.put(KEY_COUNTRY,user.country);
-                db.update(DETAILS_TABLE, values, KEY_ID_DETAILS + "=?", new String[]{Integer.toString(user.idDetails)});
+                values.put(KEY_DESCRIPTION,user.getDescription());
+                values.put(KEY_JOB,user.getJob());
+                values.put(KEY_VISITED,user.getVisited());
+                values.put(KEY_IMAGE,user.getImage());
+                values.put(KEY_THUMBNAIL,user.getThumbnail());
+                values.put(KEY_BYEAR,user.getBirthYear());
+                values.put(KEY_COUNTRY,user.getCountry());
+                db.update(DETAILS_TABLE, values, KEY_ID_DETAILS + "=?", new String[]{Integer.toString(user.getIdDetails())});
 
                 values=new ContentValues();
-                values.put(KEY_ID_DETAILS,user.idDetails);
-                db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.idUser)});
+                values.put(KEY_ID_DETAILS,user.getIdDetails());
+                db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
             }
         }
         db.close();
@@ -228,23 +230,23 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         if(cursor.getCount()>0) {
 
             UserItem user=new UserItem();
-            user.name = cursor.getString(cursor.getColumnIndex(KEY_NAME));
+            user.setName(cursor.getString(cursor.getColumnIndex(KEY_NAME)));
 
-            user.idUser = idUser;
+            user.setIdUser(idUser);
 
             query = "SELECT * FROM " + DETAILS_TABLE + " WHERE " + KEY_ID_DETAILS + "=?";
             cursor = db.rawQuery(query, new String[]{String.valueOf(cursor.getInt(cursor.getColumnIndex(KEY_ID_DETAILS)))});
 
             if (cursor.moveToFirst()) {
 
-                user.birthYear = cursor.getInt(cursor.getColumnIndex(KEY_BYEAR));
-                user.visited = cursor.getString(cursor.getColumnIndex(KEY_VISITED));
-                user.country = cursor.getString(cursor.getColumnIndex(KEY_COUNTRY));
-                user.description = cursor.getString(cursor.getColumnIndex(KEY_DESCRIPTION));
-                user.job = cursor.getString(cursor.getColumnIndex(KEY_JOB));
-                user.country = cursor.getString(cursor.getColumnIndex(KEY_COUNTRY));
-                user.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGE));
-                user.thumbnail = cursor.getString(cursor.getColumnIndex(KEY_THUMBNAIL));
+                user.setBirthYear( cursor.getInt( cursor.getColumnIndex(KEY_BYEAR)));
+                user.setVisited( cursor.getString( cursor.getColumnIndex(KEY_VISITED)));
+                user.setCountry( cursor.getString( cursor.getColumnIndex(KEY_COUNTRY)));
+                user.setDescription( cursor.getString( cursor.getColumnIndex(KEY_DESCRIPTION)));
+                user.setJob( cursor.getString( cursor.getColumnIndex(KEY_JOB)));
+                user.setCountry( cursor.getString( cursor.getColumnIndex(KEY_COUNTRY)));
+                user.setImage( cursor.getString( cursor.getColumnIndex(KEY_IMAGE)));
+                user.setThumbnail( cursor.getString( cursor.getColumnIndex(KEY_THUMBNAIL)));
             }
             return user;
         }
@@ -283,17 +285,17 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
 
         String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
-        Cursor cursor=db.rawQuery(query, new String[]{String.valueOf(recipient.idUser)});
+        Cursor cursor=db.rawQuery(query, new String[]{String.valueOf(recipient.getIdUser())});
         cursor.moveToFirst();
 
         if(cursor.getCount()<=0) {
-            addUser(recipient.idUser, recipient.name, recipient.email);
+            addUser(recipient.getIdUser(), recipient.getName(), recipient.getEmail());
             updateDetails(recipient);
-            createChat(recipient.idUser, message);
+            createChat(recipient.getIdUser(), message);
         }
 
-        int lastMessageId=insertMessage(idSender,recipient.idUser,message,date);
-        updateChat(recipient.idUser,message,date);
+        int lastMessageId=insertMessage(idSender,recipient.getIdUser(),message,date);
+        updateChat(recipient.getIdUser(),message,date);
 
         db.close();
 
@@ -357,12 +359,12 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         Cursor cursor=db.query(CHAT_TABLE, null, KEY_RECIPIENT + "=?", new String[]{Integer.toString(idRecipient)}, null, null, KEY_LAST_MESSAGE_DATE + " ASC", null);
 
         if(cursor.moveToNext()) {
-            chat.idRecipient=idRecipient;
-            chat.lastMessage=cursor.getString(cursor.getColumnIndex(KEY_LAST_MESSAGE));
+            chat.setIdRecipient(idRecipient);
+            chat.setLastMessage(cursor.getString(cursor.getColumnIndex(KEY_LAST_MESSAGE)));
             UserItem recipient=getUserDetails(idRecipient);
-            chat.thumbnail=recipient.thumbnail;
-            chat.recipientName=recipient.name;
-            chat.lastSendedAt=cursor.getString(cursor.getColumnIndex(KEY_LAST_MESSAGE_DATE));
+            chat.setThumbnail(recipient.getThumbnail());
+            chat.setRecipientName(recipient.getName());
+            chat.setLastSendedAt(cursor.getString(cursor.getColumnIndex(KEY_LAST_MESSAGE_DATE)));
         }
 
 

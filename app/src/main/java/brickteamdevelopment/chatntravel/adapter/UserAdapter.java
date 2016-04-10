@@ -70,9 +70,9 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.MyViewHolder> 
     @Override
     public void onBindViewHolder(MyViewHolder holder, int position) {
         UserItem current = data.get(position);
-        holder.contactName.setText(current.name);
-        holder.contactCountry.setText(current.country);
-        holder.contactImage.setImageBitmap(Utility.getBitmap(current.thumbnail));
+        holder.contactName.setText(current.getName());
+        holder.contactCountry.setText(current.getCountry());
+        holder.contactImage.setImageBitmap(Utility.getBitmap(current.getThumbnail()));
     }
 
 

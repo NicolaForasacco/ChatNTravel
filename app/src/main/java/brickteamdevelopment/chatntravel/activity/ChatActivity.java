@@ -48,6 +48,7 @@ import brickteamdevelopment.chatntravel.model.MessageItem;
 import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class ChatActivity extends AppCompatActivity implements MessagesListAdapter.OnItemClickListener{
+
     private SessionManager pref;
     private Toolbar toolbar;
     private SQLiteHandler db;
@@ -56,13 +57,14 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     private UserItem user;
     private int idUser;
     private int lastMessageId;
+    private EditText messageTxv;
+    private int idChat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chat_layout);
         pref= new SessionManager(getApplicationContext());
-
 
         idUser=pref.loggedUser();
 
@@ -73,8 +75,6 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         getSupportActionBar().setDisplayShowTitleEnabled(false);
 
         db=new SQLiteHandler(getApplicationContext());
-
-
 
         if(getIntent().getExtras().getBoolean("isNewChat")) {
 
@@ -91,67 +91,82 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     values.getInt(SQLiteHandler.KEY_BYEAR));
 
         }else {
-            user=new UserItem();
-            user.idUser=getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            user=db.getUserDetails(user.idUser);
+            user = new UserItem();
+            user.setIdUser(getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID));
+            user = db.getUserDetails(user.getIdUser());
         }
 
-        pref.removeNotification(user.idUser);
+        idChat=user.getIdUser();
+
+        pref.removeNotification(user.getIdUser());
 
         messageList=(RecyclerView)findViewById(R.id.recyclerView_messages_list);
-        messageListAdapter = new MessagesListAdapter(getApplicationContext(), db.getChatMessages(user.idUser));
+
+        messageListAdapter = new MessagesListAdapter(getApplicationContext(), db.getChatMessages(user.getIdUser()));
         messageListAdapter.setOnItemCLickListener(this);
+
         messageList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
         messageList.setAdapter(messageListAdapter);
-        if(messageListAdapter.getItemCount()>0){
+
+        if(messageListAdapter.getItemCount() > 0)
             messageList.scrollToPosition(messageListAdapter.getItemCount() - 1);
-        }
 
         componentInit();
-
     }
 
     private void componentInit(){
-        ((TextView)findViewById(R.id.name)).setText(user.name);
-        ((TextView)findViewById(R.id.country)).setText(user.country);
 
-        ((LinearLayout)findViewById(R.id.chat_info)).setOnClickListener(new View.OnClickListener() {
+        messageTxv = (EditText)findViewById(R.id.message);
+
+        ((TextView)findViewById(R.id.name)).setText(user.getName());
+        ((TextView)findViewById(R.id.country)).setText(user.getCountry());
+
+        findViewById(R.id.chat_info).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent=new Intent(ChatActivity.this,ProfileActivity.class);
-                intent.putExtra(SQLiteHandler.KEY_USER_ID,user.idUser);
-                intent.putExtra(AppConfig.PROFILE_TYPE_TAG,AppConfig.ProfileType.KNOWN_CONTACT);
+
+                Intent intent = new Intent(ChatActivity.this, ProfileActivity.class);
+                intent.putExtra( SQLiteHandler.KEY_USER_ID, user.getIdUser());
+                intent.putExtra( AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.KNOWN_CONTACT);
                 startActivity(intent);
-                Utility.startActivityTransition(ChatActivity.this,AppConfig.NEW_ACTIVITY_OPENING);
+
+                Utility.startActivityTransition(ChatActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
             }
         });
 
-        ((TextView)findViewById(R.id.send)).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.send).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String message = ((EditText) findViewById(R.id.message)).getText().toString();
-                ((EditText) findViewById(R.id.message)).setText("");
+
+                String message = messageTxv.getText().toString();
+                messageTxv.setText("");
 
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-
                 String strDate = sdf.format(Calendar.getInstance().getTime());
 
-                lastMessageId = db.insertMessage(idUser, user, message, strDate);
+                lastMessageId = db.insertMessage(idUser,
+                        user,
+                        message,
+                        strDate);
 
-                MessageItem item = new MessageItem(lastMessageId, message,strDate, pref.loggedUser(), user.idUser, false);
-                messageListAdapter.insert(item);
+                MessageItem messageItem = new MessageItem(lastMessageId,
+                        message,
+                        strDate,
+                        idUser,
+                        idChat,
+                        false);
+
+                messageListAdapter.insert(messageItem);
                 messageListAdapter.notifyDataSetChanged();
                 messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
 
-                sendMessage(message,strDate);
+                sendMessage( message, strDate);
 
             }
         });
     }
 
     private void sendMessage(final String message,final String sendedAt){
-
-        final String tag_string_req="send";
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_SEND, new Response.Listener<String>() {
@@ -160,13 +175,11 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                 try {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
-                    if (!error) {
 
-                        //db.insertMessage(idUser,user,message,null);
+                    if (!error) {
 
                         messageListAdapter.setSended(lastMessageId);
                         messageListAdapter.notifyDataSetChanged();
-
                     } else {
                         String errorMsg = jObj.getString("error_msg");
                         Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
@@ -181,12 +194,14 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         }) {
             @Override
             protected Map<String, String> getParams() {
+
                 Map<String, String> params = new HashMap<String, String>();
-                params.put("tag", tag_string_req);
-                params.put(SQLiteHandler.KEY_RECIPIENT,String.valueOf(user.idUser));
-                params.put(SQLiteHandler.KEY_MESSAGE_TEXT,message);
-                params.put(SQLiteHandler.KEY_SENDER,String.valueOf(idUser));
-                params.put(SQLiteHandler.KEY_SENDED_AT,sendedAt);
+                params.put(AppConfig.TAG, AppConfig.SEND_TAG);
+
+                params.put(SQLiteHandler.KEY_RECIPIENT, String.valueOf(user.getIdUser()));
+                params.put(SQLiteHandler.KEY_MESSAGE_TEXT, message);
+                params.put(SQLiteHandler.KEY_SENDER, String.valueOf(idUser));
+                params.put(SQLiteHandler.KEY_SENDED_AT, sendedAt);
 
                 return params;
             }
@@ -208,7 +223,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
             }
         });
 
-        AppController.getInstance().addToRequestQueue(strReq, tag_string_req, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq, AppConfig.SEND_TAG, getApplicationContext());
 
     }
 
@@ -222,7 +237,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            messageListAdapter.data=db.getChatMessages(user.idUser);
+            messageListAdapter.data = db.getChatMessages(user.getIdUser());
             messageListAdapter.notifyDataSetChanged();
             messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
         }
@@ -249,12 +264,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     }
 
     @Override
-    public void onItemClick(View view, int position) {
-
-    }
+    public void onItemClick(View view, int position) {}
 
     @Override
-    public void onLongItemClick(View view, int position) {
-
-    }
+    public void onLongItemClick(View view, int position) {}
 }

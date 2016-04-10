@@ -32,11 +32,12 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
         this.context = context;
         inflater = LayoutInflater.from(context);
         this.data = data;
-        this.layout_resource=layout_resource;
-        sessionManager=new SessionManager(context);
+        this.layout_resource = layout_resource;
+        sessionManager = new SessionManager(context);
     }
+
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
-        mOnItemCLickListener=onItemClickListener;
+        mOnItemCLickListener = onItemClickListener;
     }
 
     public void delete(int position) {
@@ -46,59 +47,49 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
 
     public interface OnItemClickListener {
         public void onItemClick(View view, int position);
-        public void onLongItemClick(View view,int position);
+        public void onLongItemClick(View view, int position);
     }
 
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
-        View view=null;
-        MyViewHolder holder=null;
-
-        view = inflater.inflate(layout_resource,parent,false);
-        holder = new MyViewHolder(view);
-
-
+        View view = inflater.inflate(layout_resource,parent,false);
+        MyViewHolder holder = new MyViewHolder(view);
         return holder;
     }
-    public void insert(ChatItem u,int p){
-        if(data.size()==0){
-            data=new ArrayList<ChatItem>();
-            data.add(p,u);
-        }else {
-            data.add(p, u);
-        }
 
+    public void insert(ChatItem u, int p){
+
+        if(data.size() == 0){
+            data = new ArrayList<ChatItem>();
+            data.add(p, u);
+        }else
+            data.add(p, u);
     }
 
     @Override
     public void onBindViewHolder(MyViewHolder holder, int position) {
+
         ChatItem current = data.get(position);
+        holder.contactName.setText(current.getRecipientName());
+        holder.lastMessage.setText(current.getLastMessage());
+        holder.timestap.setText(Utility.getTimeStamp(current.getLastSendedAt()));
 
-        holder.contactName.setText(current.recipientName);
-        holder.lastMessage.setText(current.lastMessage);
-        holder.timestap.setText(Utility.getTimeStamp(current.lastSendedAt));
+        int notNumber = sessionManager.getNotificationNumber(current.getIdRecipient());
 
-        int notNumber=sessionManager.getNotificationNumber(current.idRecipient);
-
-        if(notNumber!=0){
+        if(notNumber != 0){
             holder.count.setVisibility(View.VISIBLE);
             holder.count.setText(String.valueOf(notNumber));
         }
 
-        if(current.thumbnail.compareTo("")!=0&&current.thumbnail!=null){
-            holder.contactImage.setImageBitmap(Utility.getBitmap(current.thumbnail));
-        }else {
+        if(current.thumbnailIsNotNull())
+            holder.contactImage.setImageBitmap(Utility.getBitmap(current.getThumbnail()));
+        else
             holder.contactImage.setImageResource(R.drawable.hoc);
-        }
     }
-
 
     @Override
-    public int getItemCount() {
-        return data.size();
-    }
-
+    public int getItemCount() { return data.size(); }
 
     class MyViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener,View.OnLongClickListener{
 
@@ -114,15 +105,15 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
 
-            contactName=(TextView)itemView.findViewById(R.id.title);
-            lastMessage=(TextView)itemView.findViewById(R.id.subtitle);
-            contactImage=(ImageView)itemView.findViewById(R.id.img);
-            count=(TextView)itemView.findViewById(R.id.count);
-            timestap=(TextView)itemView.findViewById(R.id.timestamp);
+            contactName = (TextView)itemView.findViewById(R.id.title);
+            lastMessage = (TextView)itemView.findViewById(R.id.subtitle);
+            contactImage = (ImageView)itemView.findViewById(R.id.img);
+            count = (TextView)itemView.findViewById(R.id.count);
+            timestap = (TextView)itemView.findViewById(R.id.timestamp);
         }
         @Override
         public void onClick(View v) {
-            if(mOnItemCLickListener!=null) {
+            if(mOnItemCLickListener != null) {
                 mOnItemCLickListener.onItemClick(v,getPosition());
             }
         }

@@ -42,7 +42,6 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView txvName;
     private TextView txvCountry;
     private TextView txvJob;
-    private TextView txvContactsNb;
     private TextView txvAge;
     private TextView txvVisited;
     private TextView txvDescription;
@@ -57,55 +56,58 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        profileType = (AppConfig.ProfileType) getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
+        profileType = (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
 
-        if(profileType==AppConfig.ProfileType.NEW_CONTACT){
+        if(profileType != AppConfig.ProfileType.LOGGED_USER && profileType != AppConfig.ProfileType.KNOWN_CONTACT)
             setContentView(R.layout.details_fab_layout);
-        }else{
+        else
             setContentView(R.layout.details_nofab_layout);
-        }
 
-
-        db=new SQLiteHandler(getApplicationContext());
-        session=new SessionManager(getApplicationContext());
+        db = new SQLiteHandler(getApplicationContext());
+        session = new SessionManager(getApplicationContext());
         componentInit();
 
-        if(profileType==AppConfig.ProfileType.LOGGED_USER){
-            user=db.getUserDetails(session.loggedUser());
+        if(profileType == AppConfig.ProfileType.LOGGED_USER){
+
+            user = db.getUserDetails(session.loggedUser());
             showDetails();
         }else {
-            int idUser=getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            getUserDetails(idUser);
-            user=db.getUserDetails(idUser);
 
-            if(user!=null){
+            int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
+            getUserDetails(idUser);
+            user = db.getUserDetails(idUser);
+
+            if(user != null){
                 showDetails();
             }else {
-                ((LinearLayout)findViewById(R.id.details_layout)).setVisibility(View.INVISIBLE);
+                findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
                 progress.setVisibility(View.VISIBLE);
             }
         }
     }
 
     public void showDetails(){
-        txvName.setText(user.name);
-        if(user.country!=null)
-            txvCountry.setText(user.country);
 
-        if(user.job.compareTo("")!=0)
-            txvJob.setText(user.job);
+        if(user.nameIsNotNull())
+            txvName.setText(user.getName());
 
-        if(user.description.compareTo("")!=0)
-            txvDescription.setText(user.description);
+        if(user.countryIsNotNull())
+            txvCountry.setText(user.getCountry());
 
-        if(user.birthYear>0)
-            txvAge.setText(String.valueOf(Calendar.getInstance().get(Calendar.YEAR)-user.birthYear));
+        if(user.jobIsNotNull())
+            txvJob.setText(user.getJob());
 
-        if(user.visited.compareTo("")!=0)
-            txvVisited.setText(user.visited);
+        if(user.descriptionIsNotNull())
+            txvDescription.setText(user.getDescription());
 
-        if(user.thumbnail.compareTo("")!=0&&user.thumbnail!=null)
-            img.setImageBitmap(Utility.getBitmap(user.thumbnail));
+        if(user.birthYearIsValid())
+            txvAge.setText(String.valueOf(user.getBirthYear()));
+
+        if(user.visitedIsNotNull())
+            txvVisited.setText(user.getVisited());
+
+        if(user.thumbnailIsNotNull())
+            img.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
         else
             img.setImageResource(R.drawable.hoc);
     }
@@ -117,34 +119,37 @@ public class ProfileActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
 
-        txvName=(TextView)findViewById(R.id.name);
-        txvCountry=(TextView)findViewById(R.id.country);
-        txvJob=(TextView)findViewById(R.id.job);
-        txvDescription=(TextView)findViewById(R.id.description);
-        txvAge=(TextView)findViewById(R.id.age);
-        txvVisited=(TextView)findViewById(R.id.visited);
-        img=(ImageView)findViewById(R.id.image);
+        txvName = (TextView)findViewById(R.id.name);
+        txvCountry = (TextView)findViewById(R.id.country);
+        txvJob = (TextView)findViewById(R.id.job);
+        txvDescription = (TextView)findViewById(R.id.description);
+        txvAge = (TextView)findViewById(R.id.age);
+        txvVisited = (TextView)findViewById(R.id.visited);
+        img = (ImageView)findViewById(R.id.image);
 
-        if(!(profileType==AppConfig.ProfileType.LOGGED_USER)) {
+        if( ! (profileType == AppConfig.ProfileType.LOGGED_USER)) {
+
             progress = (LinearLayout) findViewById(R.id.progress);
-            if(profileType==AppConfig.ProfileType.NEW_CONTACT){
-                fab=(FloatingActionButton)findViewById(R.id.fab);
+
+            if(profileType == AppConfig.ProfileType.NEW_CONTACT){
+
+                fab = (FloatingActionButton)findViewById(R.id.fab);
                 fab.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        if (user.idUser != 0) {
+                        if (user.getIdUser() != 0) {
 
                             Bundle values = new Bundle();
 
-                            values.putInt(SQLiteHandler.KEY_USER_ID, user.idUser);
-                            values.putString(SQLiteHandler.KEY_NAME, user.name);
-                            values.putString(SQLiteHandler.KEY_COUNTRY, user.country);
-                            values.putString(SQLiteHandler.KEY_JOB, user.job);
-                            values.putString(SQLiteHandler.KEY_VISITED, user.visited);
-                            values.putString(SQLiteHandler.KEY_DESCRIPTION, user.description);
-                            values.putInt(SQLiteHandler.KEY_BYEAR, user.birthYear);
-                            values.putInt(SQLiteHandler.KEY_ID_DETAILS, user.idDetails);
-                            values.putString(SQLiteHandler.KEY_THUMBNAIL, user.thumbnail);
+                            values.putInt(SQLiteHandler.KEY_USER_ID, user.getIdUser());
+                            values.putString(SQLiteHandler.KEY_NAME, user.getName());
+                            values.putString(SQLiteHandler.KEY_COUNTRY, user.getCountry());
+                            values.putString(SQLiteHandler.KEY_JOB, user.getJob());
+                            values.putString(SQLiteHandler.KEY_VISITED, user.getVisited());
+                            values.putString(SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
+                            values.putInt(SQLiteHandler.KEY_BYEAR, user.getBirthYear());
+                            values.putInt(SQLiteHandler.KEY_ID_DETAILS, user.getIdDetails());
+                            values.putString(SQLiteHandler.KEY_THUMBNAIL, user.getThumbnail());
 
                             Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
                             intent.putExtra("user", values);
@@ -171,31 +176,43 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     public void getUserDetails(final int idUser){
-        final String tag_string_req = "getUserDetails";
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_DETAILS, new Response.Listener<String>() {
 
             @Override
             public void onResponse(String response) {
+
                 progress.setVisibility(View.GONE);
-                ((LinearLayout)findViewById(R.id.details_layout)).setVisibility(View.VISIBLE);
+                findViewById(R.id.details_layout).setVisibility(View.VISIBLE);
+
                 try {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
-                    if (!error) {
+
+                    if ( ! error) {
+
                         JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
-                        String name=jObj.getString(SQLiteHandler.KEY_NAME);
-                        int idDetails=details.getInt(SQLiteHandler.KEY_ID_DETAILS);
-                        String description=details.getString(SQLiteHandler.KEY_DESCRIPTION);
+                        String name = jObj.getString(SQLiteHandler.KEY_NAME);
+                        int idDetails = details.getInt(SQLiteHandler.KEY_ID_DETAILS);
+                        String description = details.getString(SQLiteHandler.KEY_DESCRIPTION);
                         String job = details.getString(SQLiteHandler.KEY_JOB);
-                        String visited=details.getString(SQLiteHandler.KEY_VISITED);
-                        String thumbnail=details.getString(SQLiteHandler.KEY_THUMBNAIL);
-                        int birthYear=(!details.isNull(SQLiteHandler.KEY_BYEAR))?details.getInt(SQLiteHandler.KEY_BYEAR):0;
-                        String country=details.getString(SQLiteHandler.KEY_COUNTRY);
+                        String visited = details.getString(SQLiteHandler.KEY_VISITED);
+                        String thumbnail = details.getString(SQLiteHandler.KEY_THUMBNAIL);
+                        int birthYear = ( ! details.isNull(SQLiteHandler.KEY_BYEAR))? details.getInt(SQLiteHandler.KEY_BYEAR): 0;
+                        String country = details.getString(SQLiteHandler.KEY_COUNTRY);
 
-                        user=new UserItem(idUser,idDetails,name,country,description,job,visited,"",thumbnail,birthYear);
+                        user = new UserItem(idUser,
+                                idDetails,
+                                name,
+                                country,
+                                description,
+                                job, visited,
+                                "",
+                                thumbnail,
+                                birthYear);
+
                         db.updateDetails(user);
                         showDetails();
 
@@ -213,14 +230,15 @@ public class ProfileActivity extends AppCompatActivity {
         }) {
             @Override
             protected Map<String, String> getParams() {
+
                 Map<String, String> params = new HashMap<String, String>();
-                params.put("tag", tag_string_req);
-                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(idUser));
+                params.put(AppConfig.TAG,AppConfig.GET_DETAILS_TAG);
+                params.put(SQLiteHandler.KEY_USER_ID, String.valueOf(idUser));
                 return params;
             }
         };
 
-        AppController.getInstance().addToRequestQueue(strReq, tag_string_req, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq,AppConfig.GET_DETAILS_TAG, getApplicationContext());
     }
 
     @Override
@@ -242,8 +260,4 @@ public class ProfileActivity extends AppCompatActivity {
         }
         return true;
     }
-
-
-
-
 }

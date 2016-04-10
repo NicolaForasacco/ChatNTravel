@@ -27,6 +27,7 @@ import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
 import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.ToastManager;
 
 public class SignUpActivity extends AppCompatActivity {
 
@@ -40,7 +41,6 @@ public class SignUpActivity extends AppCompatActivity {
         setContentView(R.layout.signup_layout);
 
         dialog=new ProgressDialogManager(SignUpActivity.this);
-
         db=new SQLiteHandler(getApplicationContext());
         session=new SessionManager(getApplicationContext());
 
@@ -52,12 +52,12 @@ public class SignUpActivity extends AppCompatActivity {
             }
         });
 
-        ((Button)findViewById(R.id.sign_up)).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String password = ((EditText) findViewById(R.id.pwd)).getText().toString();
-                String repeatPassword = ((EditText) findViewById(R.id.r_pwd)).getText().toString();
-                String email = ((EditText) findViewById(R.id.email)).getText().toString();
+                String password = ((EditText)findViewById(R.id.pwd)).getText().toString();
+                String repeatPassword = ((EditText)findViewById(R.id.r_pwd)).getText().toString();
+                String email = ((EditText)findViewById(R.id.email)).getText().toString();
 
                 if (password.compareTo(repeatPassword) == 0 && isValidEmail(email)) {
                     signUp(email, password);
@@ -73,10 +73,9 @@ public class SignUpActivity extends AppCompatActivity {
 
     public void signUp(final String email,final String pwd){
 
-        final String name=email.substring(0,email.indexOf("@"));
+        final String name = email.substring(0,email.indexOf("@"));
 
         dialog.setMessage("Signing up");
-
         dialog.show();
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -88,13 +87,13 @@ public class SignUpActivity extends AppCompatActivity {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
-                        JSONObject user=jObj.getJSONObject("user");
+                        JSONObject user = jObj.getJSONObject("user");
 
-                        int id=user.getInt(SQLiteHandler.KEY_USER_ID);
-                        String email=user.getString(SQLiteHandler.KEY_EMAIL);
+                        int id = user.getInt(SQLiteHandler.KEY_USER_ID);
+                        String email = user.getString(SQLiteHandler.KEY_EMAIL);
 
-                        session.setLogin(id,true);
-                        db.addUser(id,name,email);
+                        session.setLogin(id, true);
+                        db.addUser(id, name, email);
 
                         startActivity(new Intent(SignUpActivity.this, EditProfileActivity.class));
                         finish();
@@ -107,17 +106,18 @@ public class SignUpActivity extends AppCompatActivity {
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(getApplicationContext(),error.getMessage(), Toast.LENGTH_LONG).show();
+                ToastManager.handleVolleyToast(getApplicationContext(), error);
                 dialog.hide();
             }
         }) {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
+
                 params.put(AppConfig.TAG, AppConfig.SIGNUP_TAG);
-                params.put(SQLiteHandler.KEY_EMAIL,email);
-                params.put("pwd",pwd);
-                params.put(SQLiteHandler.KEY_NAME,name);
+                params.put(SQLiteHandler.KEY_EMAIL, email);
+                params.put("pwd", pwd);
+                params.put(SQLiteHandler.KEY_NAME, name);
                 return params;
             }
         };
