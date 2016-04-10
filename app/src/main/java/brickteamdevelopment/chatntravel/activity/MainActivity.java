@@ -234,6 +234,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 Map<String, String> params = new HashMap<String, String>();
                 params.put(AppConfig.TAG, AppConfig.SEARCH_TAG);
                 params.put("strToSearch", strToSearch);
+                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(pref.loggedUser()));
                 return params;
             }
         };
