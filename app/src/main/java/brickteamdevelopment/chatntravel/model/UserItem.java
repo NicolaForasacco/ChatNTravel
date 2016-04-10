@@ -1,24 +1,25 @@
 package brickteamdevelopment.chatntravel.model;
 
+import java.util.Calendar;
+
 public class UserItem {
 
-    public int idUser;
-    public String name;
-    public String country;
-    public String description;
-    public String job;
-    public int birthYear;
-    public String visited;
-    public String image;
-    public String thumbnail;
-    public String email;
-    public int idDetails;
-
+    private int idUser;
+    private String name;
+    private String country;
+    private String description;
+    private String job;
+    private int birthYear;
+    private String visited;
+    private String image;
+    private String thumbnail;
+    private String email;
+    private int idDetails;
 
     public UserItem(int idUser,int idDetails,String name,String country,String description,String job,String visited,String image,String thumbnail,int birthYear) {
 
         this.idUser = idUser;
-        this.name=name;
+        this.name =name;
         this.country=country;
         this.description=description;
         this.job=job;
@@ -29,11 +30,108 @@ public class UserItem {
         this.idDetails=idDetails;
     }
 
-    public UserItem(int uid,String name,String country,int birthYear){
+    public UserItem(int uid,String name,String country,String thumbnail){
         this.idUser = uid;
-        this.name=name;
+        this.name =name;
         this.country=country;
-        this.birthYear=birthYear;
+        this.thumbnail=thumbnail;
     }
     public UserItem(){}
+
+    //region Accessor methods
+
+    //region Getter
+
+    public int getIdUser() { return idUser; }
+
+    public String getName() { return name; }
+
+    public String getCountry() { return country; }
+
+    public String getDescription() { return description; }
+
+    public String getJob() { return job; }
+
+    public String getVisited() { return visited; }
+
+    public String getImage() { return image; }
+
+    public String getThumbnail() { return thumbnail; }
+
+    public String getEmail() { return email; }
+
+    public int getIdDetails() { return idDetails; }
+
+    public int getBirthYear(){ return birthYear; }
+    public int getYear(){ return (birthYear != 0)? Calendar.getInstance().get(Calendar.YEAR)-birthYear: 0; }
+
+
+    //endregion
+
+    //region Setters
+
+    public void setIdUser(int idUser) { this.idUser = idUser; }
+
+    public void setName(String name) { this.name = name; }
+
+    public void setCountry(String country) { this.country = country; }
+
+    public void setDescription(String description) { this.description = description; }
+
+    public void setJob(String job) { this.job = job; }
+
+    public void setBirthYear(int birthYear) { this.birthYear = birthYear; }
+
+    public void setVisited(String visited) { this.visited = visited; }
+
+    public void setImage(String image) { this.image = image; }
+
+    public void setThumbnail(String thumbnail) { this.thumbnail = thumbnail; }
+
+    public void setEmail(String email) { this.email = email; }
+
+    public void setIdDetails(int idDetails) { this.idDetails = idDetails; }
+
+    //endregion
+
+    //endregion
+
+    //region Property check
+
+    /*
+    * Metodi che controllano la validità delle property
+    *
+    * */
+
+    public Boolean nameIsNotNull(){ return isStringValid(name); }
+
+    public Boolean countryIsNotNull(){ return isStringValid(country); }
+
+    public Boolean jobIsNotNull(){ return isStringValid(job); }
+
+    public Boolean descriptionIsNotNull(){ return isStringValid(description); }
+
+    public Boolean visitedIsNotNull(){ return isStringValid(visited); }
+
+    public Boolean thumbnailIsNotNull(){ return isStringValid(thumbnail); }
+
+    public Boolean imageIsNotNull(){ return isStringValid(image); }
+
+    public Boolean birthYearIsValid(){
+        if(birthYear > 0)
+            return true;
+        else
+            return false;
+    }
+
+    //endregion
+
+    private Boolean isStringValid(String string){
+
+        if(string != null && string.compareTo("") != 0 && string.compareTo("null") != 0)
+            return true;
+        else
+            return false;
+    }
+
 }
