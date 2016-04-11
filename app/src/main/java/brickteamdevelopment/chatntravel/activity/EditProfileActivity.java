@@ -172,6 +172,9 @@ public class EditProfileActivity extends AppCompatActivity {
         startActivityForResult(galleryIntent, RESULT_LOAD_IMG);
     }
 
+    /*
+     * Evento chiamato quando l'utente a selezionato un'immagine dalla galleria
+     */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -206,6 +209,9 @@ public class EditProfileActivity extends AppCompatActivity {
         }
     }
 
+    /*
+     * Metodo che effettua una richesta httppost che invia i dati relativi all'utente
+     */
     public void updateDetails(){
 
         dialog.setMessage("udateDetails");
@@ -236,7 +242,6 @@ public class EditProfileActivity extends AppCompatActivity {
 
                         db.updateDetails(user);
 
-                        startActivity( new Intent( EditProfileActivity.this, MainActivity.class));
                         finish();
                     } else {
                         String errorMsg = jObj.getString("error_msg");
@@ -299,7 +304,7 @@ public class EditProfileActivity extends AppCompatActivity {
         int id = item.getItemId();
         switch (id)
         {
-            case R.id.done:
+            case R.id.done:    // se viene premuto l'opzione ok presente nel menu
 
                 user.setName(((EditText)findViewById(R.id.name)).getText().toString());
                 user.setDescription(((EditText)findViewById(R.id.description)).getText().toString());
