@@ -176,14 +176,14 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         Cursor cursor=db.rawQuery(query, new String[]{Integer.toString(user.getIdUser())});
         cursor.moveToFirst();
 
-        if(cursor.getCount()>0) {
+        if(cursor.getCount()>0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
 
             values.put(KEY_NAME,user.getName());
             db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
 
             cursor.moveToFirst();
             int idDet=cursor.getInt(cursor.getColumnIndex(KEY_ID_DETAILS));
-            if(idDet==-1){
+            if(idDet==-1){ // Se non è presente il record dettagli relativo all'utente in questione se ne inserisce uno
 
                 values=new ContentValues();
                 values.put(KEY_ID_DETAILS,user.getIdDetails());
@@ -200,7 +200,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                 values=new ContentValues();
                 values.put(KEY_ID_DETAILS,user.getIdDetails());
                 db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
-            }else {
+            }else {   //E' già presente un record dettagli per l'utente in questione
 
                 values=new ContentValues();
                 values.put(KEY_DESCRIPTION,user.getDescription());
@@ -288,10 +288,10 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         Cursor cursor=db.rawQuery(query, new String[]{String.valueOf(recipient.getIdUser())});
         cursor.moveToFirst();
 
-        if(cursor.getCount()<=0) {
+        if(cursor.getCount()<=0) {  //Se non è presente l'utente nel db
             addUser(recipient.getIdUser(), recipient.getName(), recipient.getEmail());
             updateDetails(recipient);
-            createChat(recipient.getIdUser(), message);
+            createChat(recipient.getIdUser(), message);  //Si crea una chat il cui destinatario è l'utente in questione
         }
 
         int lastMessageId=insertMessage(idSender,recipient.getIdUser(),message,date);
@@ -325,8 +325,8 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
         return lastMessageId;
     }
-
-    public List<MessageItem> getChatMessages(int idChat){
+    
+    public List<MessageItem> getChatMessages(int idChat){    
         List<MessageItem> messageList=new ArrayList<MessageItem>();
 
         SQLiteDatabase db = getWritableDatabase();
@@ -336,6 +336,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
 
         while (cursor.moveToNext()) {
+            //Per ogni messaggio presente si aggiunge un nuovo oggetto MessageItem alla lista
             messageList.add(new MessageItem(cursor.getInt(cursor.getColumnIndex(KEY_MESSAGE_ID)),
                     cursor.getString(cursor.getColumnIndex(KEY_MESSAGE_TEXT)),
                     cursor.getString(cursor.getColumnIndex(KEY_SENDED_AT)),
