@@ -57,8 +57,10 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         profileType = (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
-
+ 
+        
         if(profileType != AppConfig.ProfileType.LOGGED_USER && profileType != AppConfig.ProfileType.KNOWN_CONTACT)
+            //se l'activity è chiamata per mostrare un nuovo utente si mostra il layout con il fabButton
             setContentView(R.layout.details_fab_layout);
         else
             setContentView(R.layout.details_nofab_layout);
@@ -68,14 +70,15 @@ public class ProfileActivity extends AppCompatActivity {
         componentInit();
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
-
+            
             user = db.getUserDetails(session.loggedUser());
             showDetails();
         }else {
-
+            
+            // Se l'utente da visualizzare non è quello loggato
             int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            getUserDetails(idUser);
-            user = db.getUserDetails(idUser);
+            getUserDetails(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+            user = db.getUserDetails(idUser);  // Si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
 
             if(user != null){
                 showDetails();
@@ -87,7 +90,7 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     public void showDetails(){
-
+        
         if(user.nameIsNotNull())
             txvName.setText(user.getName());
 
@@ -132,7 +135,8 @@ public class ProfileActivity extends AppCompatActivity {
             progress = (LinearLayout) findViewById(R.id.progress);
 
             if(profileType == AppConfig.ProfileType.NEW_CONTACT){
-
+                
+                // Se è un nuovo utente si inizializza il fab button
                 fab = (FloatingActionButton)findViewById(R.id.fab);
                 fab.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -175,6 +179,10 @@ public class ProfileActivity extends AppCompatActivity {
         }
     }
 
+
+    /*
+     * Metodo che effettua la richiesta hhtppost al server richiedendo i dettagli dell'utente attualmente visualizzato
+     */
     public void getUserDetails(final int idUser){
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -213,7 +221,7 @@ public class ProfileActivity extends AppCompatActivity {
                                 thumbnail,
                                 birthYear);
 
-                        db.updateDetails(user);
+                        db.updateDetails(user);  // Se aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
                         showDetails();
 
                     } else {
