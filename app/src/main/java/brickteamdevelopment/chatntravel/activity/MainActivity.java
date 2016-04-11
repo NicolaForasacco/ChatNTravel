@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         pref = new SessionManager(getApplicationContext());
         if( ! pref.isLoggedIn()){
-
+            //se nessun utente è loggato
             startActivity(new Intent(getApplicationContext(), SignUpActivity.class));
             finish();
         }else {
@@ -92,6 +92,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         lytSearch = (RelativeLayout)findViewById(R.id.search_layout);
         fabBtn = (FloatingActionButton)findViewById(R.id.fabBtn);
 
+        //fab per mostrare la barra di ricerca
         fabBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -103,6 +104,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         showChatList();
     }
 
+    /*
+     * Metodo che mostra tutti gli elementi presenti durante la  ricerca :
+     * -edit text
+     * -bottone cancella
+     * -lsta risultati 
+     */
     private void showSearchElements(){
 
         isUserSearching = true;
@@ -119,7 +126,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-
+            
+                //  nel caso in cui il testo cambi e non sia vuoto inizia la ricerca
                 chatList.setVisibility(View.INVISIBLE);
                 if (s.length() != 0) {
 
@@ -154,6 +162,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         }
     }
 
+
+    /*
+     * Metodo che inizializza e mostra la lista delle chat
+     */
     private void showChatList(){
 
         chatList = (RecyclerView)findViewById(R.id.chat_list);
@@ -166,6 +178,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         chatList.setVisibility(View.VISIBLE);
     }
 
+    /*
+     * Metodo che inizializza e mostra la lista dei risultati di ricerca
+     */
     private void showProfileList(){
 
         profileList = (RecyclerView)findViewById(R.id.chat_list);
@@ -178,6 +193,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         profileList.setVisibility(View.VISIBLE);
     }
 
+    /*
+     * Metodo che effettua la chiamata http post al server inviando la stringa cercata dall'utente
+     * Il risultato della ricerca sarà una lista di utenti che corrispondono alla ricerca fatta
+     */
     public void search(final String strToSearch){
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -272,7 +291,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         }
         return true;
     }
-
+    
+    /*
+     * Evento chiamato quando avviene un click sulla lista mostrata
+     * Se la lista mostrata è quella dei risultati di ricerca(isUserSearching) si chiama un'activity per mostrare il profilo dell'utente
+     * Se invece la lista mostra le chat disponibili allora si apre la chat
+     */
     @Override
     public void onItemClick(View view, int position) {
 
@@ -307,6 +331,11 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             showChatList();
     }
 
+
+    /*
+     * Broadcast receiver che resta in ascolto di intent da parte del gcmPushReceiver
+     * Se arriva un intent si "aggiorna" la lista delle chat
+     */
     BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
