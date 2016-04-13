@@ -72,7 +72,7 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
         View view;
-        if(viewType == 0)
+        if(viewType == 0)    // se il messaggio è inviato dall'utente stesso
             view = inflater.inflate(R.layout.message_sent_row, parent, false);
         else
             view = inflater.inflate(R.layout.message_group_row, parent, false);
@@ -86,8 +86,8 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     public void onBindViewHolder(MyViewHolder holder, int position) {
 
         MessageItem current = data.get(position);
-        if(current.getIdSender() != current.getIdChat())
-            if(current.getSended())
+        if(current.getIdSender() != current.getIdChat()) // Se il messaggio è stato inviato dall'utente 
+            if(current.getSended())  // Se è stato spedito
                holder.messageState.setText(context.getResources().getString(R.string.delivered));
 
         holder.messageText.setText(current.getText());

@@ -59,7 +59,9 @@ public class SignUpActivity extends AppCompatActivity {
                 String repeatPassword = ((EditText)findViewById(R.id.r_pwd)).getText().toString();
                 String email = ((EditText)findViewById(R.id.email)).getText().toString();
 
-                if (password.compareTo(repeatPassword) == 0 && isValidEmail(email)) {
+                if (password.compareTo(repeatPassword) == 0 && isValidEmail(email)) {  
+                    
+                    // se le password immesse sono uguali e la mail ha un formato valido..
                     signUp(email, password);
                 }
             }
@@ -70,10 +72,13 @@ public class SignUpActivity extends AppCompatActivity {
     private final static boolean isValidEmail(CharSequence target) {
         return !TextUtils.isEmpty(target) && android.util.Patterns.EMAIL_ADDRESS.matcher(target).matches();
     }
-
+    
+    /*
+     * Funzione che effettua la richiesta httppost per inscrivere l'utente
+     */
     public void signUp(final String email,final String pwd){
 
-        final String name = email.substring(0,email.indexOf("@"));
+        final String name = email.substring(0,email.indexOf("@"));    // Come nome inizialmente viene messo la parte della mail che identifica il nome utente
 
         dialog.setMessage("Signing up");
         dialog.show();
@@ -87,12 +92,16 @@ public class SignUpActivity extends AppCompatActivity {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
+                        
                         JSONObject user = jObj.getJSONObject("user");
 
                         int id = user.getInt(SQLiteHandler.KEY_USER_ID);
                         String email = user.getString(SQLiteHandler.KEY_EMAIL);
-
+                        
+                        //viene impostato nelle sharedpreferences l'id dell'utente
                         session.setLogin(id, true);
+                        
+                        //viene aggiunto l'utente al db
                         db.addUser(id, name, email);
 
                         startActivity(new Intent(SignUpActivity.this, EditProfileActivity.class));
