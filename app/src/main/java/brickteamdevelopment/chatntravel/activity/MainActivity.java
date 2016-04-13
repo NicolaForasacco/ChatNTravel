@@ -215,6 +215,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                             Toast.makeText(getApplicationContext(), "No matching result", Toast.LENGTH_LONG).show();
 
                     } else {
+                        progress.setVisibility(View.GONE);
                         Toast.makeText(getApplicationContext(), jObj.getString("error_msg"), Toast.LENGTH_LONG).show();
                     }
                 } catch (JSONException e) {}
