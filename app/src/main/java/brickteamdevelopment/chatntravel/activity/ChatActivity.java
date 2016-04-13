@@ -54,8 +54,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     private SQLiteHandler db;
     private RecyclerView messageList;
     private MessagesListAdapter messageListAdapter;
-    private UserItem user;
-    private int idUser;
+    private UserItem user;                            // Indica il destinatario della chat 
+    private int idUser;                               // Indica l'utente loggato
     private int lastMessageId;
     private EditText messageTxv;
     private int idChat;
@@ -66,7 +66,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         setContentView(R.layout.chat_layout);
         pref= new SessionManager(getApplicationContext());
 
-        idUser=pref.loggedUser();
+        idUser = pref.loggedUser();
 
         toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -74,10 +74,11 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setDisplayShowTitleEnabled(false);
 
-        db=new SQLiteHandler(getApplicationContext());
+        db = new SQLiteHandler(getApplicationContext());
 
         if(getIntent().getExtras().getBoolean("isNewChat")) {
-
+            
+            // Se è una nuova chat ottengo le informazioni del destinatario dal bundle contenuto negli extra dell'intent
             Bundle values=getIntent().getExtras().getBundle("user");
             user = new UserItem(values.getInt(SQLiteHandler.KEY_USER_ID),
                     values.getInt(SQLiteHandler.KEY_ID_DETAILS),
@@ -91,16 +92,18 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     values.getInt(SQLiteHandler.KEY_BYEAR));
 
         }else {
+            
+            // Se non è una chat nuova ottengo i dettagli dell'utente dal db
             user = new UserItem();
             user.setIdUser(getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID));
             user = db.getUserDetails(user.getIdUser());
         }
 
-        idChat=user.getIdUser();
+        idChat = user.getIdUser();
 
         pref.removeNotification(user.getIdUser());
 
-        messageList=(RecyclerView)findViewById(R.id.recyclerView_messages_list);
+        messageList = (RecyclerView)findViewById(R.id.recyclerView_messages_list);
 
         messageListAdapter = new MessagesListAdapter(getApplicationContext(), db.getChatMessages(user.getIdUser()));
         messageListAdapter.setOnItemCLickListener(this);
@@ -126,8 +129,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
             public void onClick(View v) {
 
                 Intent intent = new Intent(ChatActivity.this, ProfileActivity.class);
-                intent.putExtra( SQLiteHandler.KEY_USER_ID, user.getIdUser());
-                intent.putExtra( AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.KNOWN_CONTACT);
+                intent.putExtra(SQLiteHandler.KEY_USER_ID, user.getIdUser());
+                intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.KNOWN_CONTACT);
                 startActivity(intent);
 
                 Utility.startActivityTransition(ChatActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
@@ -160,12 +163,16 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                 messageListAdapter.notifyDataSetChanged();
                 messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
 
-                sendMessage( message, strDate);
+                sendMessage(message, strDate);
 
             }
         });
     }
 
+    /*
+     * Funzione che effettua la richiesta httppost per inviare il messaggio
+     */
+    
     private void sendMessage(final String message,final String sendedAt){
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -177,7 +184,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     boolean error = jObj.getBoolean("error");
 
                     if (!error) {
-
+                        
                         messageListAdapter.setSended(lastMessageId);
                         messageListAdapter.notifyDataSetChanged();
                     } else {
@@ -198,9 +205,9 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                 Map<String, String> params = new HashMap<String, String>();
                 params.put(AppConfig.TAG, AppConfig.SEND_TAG);
 
-                params.put(SQLiteHandler.KEY_RECIPIENT, String.valueOf(user.getIdUser()));
+                params.put(SQLiteHandler.KEY_RECIPIENT, String.valueOf(user.getIdUser()));   // Recipient inteso come destinatario del messaggio
                 params.put(SQLiteHandler.KEY_MESSAGE_TEXT, message);
-                params.put(SQLiteHandler.KEY_SENDER, String.valueOf(idUser));
+                params.put(SQLiteHandler.KEY_SENDER, String.valueOf(idUser));               // iduser che si riferisce al mittente ovvero l'utente attualmente loggato
                 params.put(SQLiteHandler.KEY_SENDED_AT, sendedAt);
 
                 return params;
@@ -237,6 +244,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            
+            // Nel momento in cui si riceve un broadcast intent si richiede all'adapter l'aggiornamento della lista visualizzata dei messaggi
             messageListAdapter.data = db.getChatMessages(user.getIdUser());
             messageListAdapter.notifyDataSetChanged();
             messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);

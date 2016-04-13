@@ -190,14 +190,21 @@ public class Utility {
 
         return inSampleSize;
     }
-
+    
+    /*
+     * Funzione che imposta la transizione delle activity;le animazioni sono differenti nel caso in cui si stia aprendo o chiudendo un'activity
+     */
     public static void startActivityTransition(Activity activity,boolean isNewActivityOpening){
         if(isNewActivityOpening)
             activity.overridePendingTransition(R.animator.slide_in_right, R.animator.slide_out_left);
         else
             activity.overridePendingTransition(R.animator.slide_in_left, R.animator.slide_out_right);
     }
-
+   
+   
+   /*
+    * Funzione che produce una stringa diversa in base alla data passata come parametro
+    */
     public static String getTimeStamp(String dateStr) {
 
         Calendar calendar=Calendar.getInstance();
