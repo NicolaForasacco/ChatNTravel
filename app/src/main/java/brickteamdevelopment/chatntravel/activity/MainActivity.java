@@ -203,6 +203,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 AppConfig.URL_SEARCH, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
+                int lastResultNumber=profileListAdapter.data.size();
 
                 try {
                     JSONObject jObj = new JSONObject(response);
@@ -231,11 +232,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                         profileList.setVisibility(View.VISIBLE);
 
                         if(profileListAdapter.data.size() < 1)
-                            Toast.makeText(getApplicationContext(), "No matching result", Toast.LENGTH_LONG).show();
+                            ToastManager.handleToast(getApplicationContext(),"No matching result");
 
                     } else {
                         progress.setVisibility(View.GONE);
-                        Toast.makeText(getApplicationContext(), jObj.getString("error_msg"), Toast.LENGTH_LONG).show();
+                        if(lastResultNumber>0)
+                            ToastManager.handleToast(getApplicationContext(),jObj.getString("error_msg"));
                     }
                 } catch (JSONException e) {}
             }

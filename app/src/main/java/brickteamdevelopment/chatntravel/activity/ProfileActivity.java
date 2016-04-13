@@ -115,6 +115,31 @@ public class ProfileActivity extends AppCompatActivity {
             img.setImageResource(R.drawable.hoc);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        componentInit();
+
+        if(profileType == AppConfig.ProfileType.LOGGED_USER){
+
+            user = db.getUserDetails(session.loggedUser());
+            showDetails();
+        }else {
+
+            // Se l'utente da visualizzare non è quello loggato
+            int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
+            getUserDetails(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+            user = db.getUserDetails(idUser);  // Si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
+
+            if(user != null){
+                showDetails();
+            }else {
+                findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
+                progress.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     public void componentInit(){
 
         toolbar = (Toolbar) findViewById(R.id.toolbar);
