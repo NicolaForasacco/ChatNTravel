@@ -14,7 +14,7 @@ import com.android.volley.VolleyError;
 public class ToastManager {
 
     public static void handleToast(Context context,String message){
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
     }
     public static void handleVolleyToast(Context context,VolleyError error){
 

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.design.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    android:orientation="vertical"
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -13,123 +16,127 @@
 
     </android.support.design.widget.AppBarLayout>
 
-    <LinearLayout
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:orientation="vertical" android:layout_width="match_parent"
-        android:gravity="center"
+    <android.support.v4.widget.NestedScrollView
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:weightSum="3">
-
-        <ImageView
-            android:id="@+id/image"
-            android:src="@drawable/hoc"
-            android:clickable="true"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
+        android:scrollbars="vertical">
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="2"
             android:orientation="vertical"
-            android:layout_margin="10dp">
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center">
 
-            <EditText
-                android:id="@+id/name"
-                android:singleLine="true"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="name"
-                android:paddingBottom="20dp"
-                android:paddingTop="20dp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"/>
-
-            <EditText
-                android:id="@+id/job"
-                android:singleLine="true"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="job"
-                android:paddingBottom="20dp"
-                android:paddingTop="20dp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"/>
-
-            <EditText
-                android:id="@+id/description"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="description"
-                android:inputType="textMultiLine"
-                android:paddingBottom="20dp"
-                android:paddingTop="20dp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"/>
-
-            <EditText
-                android:id="@+id/visited"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="place visited"
-                android:singleLine="true"
-                android:paddingBottom="20dp"
-                android:paddingTop="20dp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"/>
+            <ImageView
+                android:id="@+id/image"
+                android:src="@drawable/hoc"
+                android:clickable="true"
+                android:layout_width="wrap_content"
+                android:layout_height="100dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2">
+                android:orientation="vertical"
+                android:layout_margin="10dp">
+
+                <EditText
+                    android:id="@+id/name"
+                    android:singleLine="true"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="name"
+                    android:paddingBottom="20dp"
+                    android:paddingTop="20dp"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"/>
+
+                <EditText
+                    android:id="@+id/job"
+                    android:singleLine="true"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="job"
+                    android:paddingBottom="20dp"
+                    android:paddingTop="20dp"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"/>
+
+                <EditText
+                    android:id="@+id/description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="description"
+                    android:inputType="textMultiLine"
+                    android:paddingBottom="20dp"
+                    android:paddingTop="20dp"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"/>
+
+                <EditText
+                    android:id="@+id/visited"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="place visited"
+                    android:singleLine="true"
+                    android:paddingBottom="20dp"
+                    android:paddingTop="20dp"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"/>
 
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="horizontal"
+                    android:weightSum="2">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:layout_height="wrap_content"
-                        android:text="Country"
-                        android:textStyle="bold"
-                        android:textColor="@color/black"
-                        android:textSize="13dp"
-                        android:layout_margin="5dp"/>
+                        android:gravity="center"
+                        android:orientation="vertical">
 
-                    <Spinner
-                        android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Country"
+                            android:textStyle="bold"
+                            android:textColor="@color/black"
+                            android:textSize="13dp"
+                            android:layout_margin="5dp"/>
+
+                        <Spinner
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/spinner_country"
+                            android:dropDownSelector="#ff00796b" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:layout_height="wrap_content"
-                        android:id="@+id/spinner_country"
-                        android:dropDownSelector="#ff00796b" />
+                        android:gravity="center"
+                        android:orientation="vertical">
 
-                </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Year of birth"
+                            android:textStyle="bold"
+                            android:textColor="@color/black"
+                            android:textSize="13dp"
+                            android:layout_margin="5dp" />
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                        <Spinner
+                            android:id="@+id/spinner_birth"
+                            android:dropDownSelector="#ff00796b"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Year of birth"
-                        android:textStyle="bold"
-                        android:textColor="@color/black"
-                        android:textSize="13dp"
-                        android:layout_margin="5dp" />
-
-                    <Spinner
-                        android:id="@+id/spinner_birth"
-                        android:dropDownSelector="#ff00796b"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"/>
+                    </LinearLayout>
 
                 </LinearLayout>
 
@@ -137,6 +144,7 @@
 
         </LinearLayout>
 
-    </LinearLayout>
+    </android.support.v4.widget.NestedScrollView>
 
-</android.support.design.widget.CoordinatorLayout>
+
+</LinearLayout>
