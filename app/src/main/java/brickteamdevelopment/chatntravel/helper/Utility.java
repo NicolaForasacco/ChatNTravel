@@ -27,21 +27,23 @@ public class Utility {
 
     public static Bitmap getBitmap(String image){
 
-        byte[] byte_arr= Base64.decode(image, Base64.DEFAULT);
+        byte[] byte_arr = Base64.decode(image, Base64.DEFAULT);
         ByteArrayInputStream stream = new ByteArrayInputStream(byte_arr);
         Bitmap bitmap = BitmapFactory.decodeStream(stream);
         return bitmap;
-
     }
 
     public static String getThumbnailStringFromScaledBitmap(Bitmap scaledBitmap){
+    
         Bitmap resized = ThumbnailUtils.extractThumbnail(scaledBitmap, 80, 80);
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
-        resized.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        resized.compress(Bitmap.CompressFormat.PNG, 
+                         100, 
+                         stream);
 
         byte[] byte_arr = stream.toByteArray();
-        String thumbNail=new String();
+        String thumbNail = new String();
         thumbNail = Base64.encodeToString(byte_arr, Base64.DEFAULT);
         return thumbNail;
     }
@@ -50,10 +52,12 @@ public class Utility {
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
-        scaledBitmap.compress(Bitmap.CompressFormat.PNG, 80, stream);
+        scaledBitmap.compress(Bitmap.CompressFormat.PNG, 
+                              80, 
+                              stream);
 
         byte[] byte_arr = stream.toByteArray();
-        String image=new String();
+        String image = new String();
 
         image = Base64.encodeToString(byte_arr, Base64.DEFAULT);
         return image;
@@ -61,7 +65,7 @@ public class Utility {
 
     public static Bitmap createScaledBitmap(String imageUri) {
 
-        String filePath =imageUri;
+        String filePath = imageUri;
         Bitmap scaledBitmap = null;
 
         BitmapFactory.Options options = new BitmapFactory.Options();
@@ -103,7 +107,9 @@ public class Utility {
 
 //      setting inSampleSize value allows to load a scaled down version of the original image
 
-        options.inSampleSize = calculateInSampleSize(options, actualWidth, actualHeight);
+        options.inSampleSize = calculateInSampleSize(options, 
+                                                     actualWidth, 
+                                                     actualHeight);
 
 //      inJustDecodeBounds set to false to load the actual bitmap
         options.inJustDecodeBounds = false;
@@ -121,7 +127,9 @@ public class Utility {
 
         }
         try {
-            scaledBitmap = Bitmap.createBitmap(actualWidth, actualHeight,Bitmap.Config.ARGB_8888);
+            scaledBitmap = Bitmap.createBitmap(actualWidth, 
+                                               actualHeight,
+                                               Bitmap.Config.ARGB_8888);
         } catch (OutOfMemoryError exception) {
             exception.printStackTrace();
         }
@@ -132,51 +140,55 @@ public class Utility {
         float middleY = actualHeight / 2.0f;
 
         Matrix scaleMatrix = new Matrix();
-        scaleMatrix.setScale(ratioX, ratioY, middleX, middleY);
+        scaleMatrix.setScale(ratioX, 
+                             ratioY, 
+                             middleX, 
+                             middleY);
 
         Canvas canvas = new Canvas(scaledBitmap);
         canvas.setMatrix(scaleMatrix);
-        canvas.drawBitmap(bmp, middleX - bmp.getWidth() / 2, middleY - bmp.getHeight() / 2, new Paint(Paint.FILTER_BITMAP_FLAG));
+        canvas.drawBitmap(bmp, 
+                          middleX - bmp.getWidth() / 2, 
+                          middleY - bmp.getHeight() / 2, 
+                          new Paint(Paint.FILTER_BITMAP_FLAG));
 
 //      check the rotation of the image and display it properly
         ExifInterface exif;
         try {
             exif = new ExifInterface(filePath);
 
-            int orientation = exif.getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION, 0);
-            Log.d("EXIF", "Exif: " + orientation);
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 0);
+            
             Matrix matrix = new Matrix();
             if (orientation == 6) {
                 matrix.postRotate(90);
-                Log.d("EXIF", "Exif: " + orientation);
             } else if (orientation == 3) {
                 matrix.postRotate(180);
-                Log.d("EXIF", "Exif: " + orientation);
             } else if (orientation == 8) {
                 matrix.postRotate(270);
-                Log.d("EXIF", "Exif: " + orientation);
             }
-            scaledBitmap = Bitmap.createBitmap(scaledBitmap, 0, 0,
-                    scaledBitmap.getWidth(), scaledBitmap.getHeight(), matrix,
-                    true);
+            scaledBitmap = Bitmap.createBitmap(scaledBitmap, 
+                                               0, 
+                                               0,
+                                               scaledBitmap.getWidth(), 
+                                               scaledBitmap.getHeight(), 
+                                               matrix,
+                                               true);
         } catch (IOException e) {
             e.printStackTrace();
         };
-
-
-
+        
         return scaledBitmap;
-
     }
 
     private static int calculateInSampleSize(BitmapFactory.Options options, int reqWidth, int reqHeight) {
+    
         final int height = options.outHeight;
         final int width = options.outWidth;
         int inSampleSize = 1;
 
         if (height > reqHeight || width > reqWidth) {
-            final int heightRatio = Math.round((float) height/ (float) reqHeight);
+            final int heightRatio = Math.round((float) height / (float) reqHeight);
             final int widthRatio = Math.round((float) width / (float) reqWidth);
             inSampleSize = heightRatio < widthRatio ? heightRatio : widthRatio;
         }
@@ -196,9 +208,11 @@ public class Utility {
      */
     public static void startActivityTransition(Activity activity,boolean isNewActivityOpening){
         if(isNewActivityOpening)
-            activity.overridePendingTransition(R.animator.slide_in_right, R.animator.slide_out_left);
+            activity.overridePendingTransition(R.animator.slide_in_right, 
+                                               R.animator.slide_out_left);
         else
-            activity.overridePendingTransition(R.animator.slide_in_left, R.animator.slide_out_right);
+            activity.overridePendingTransition(R.animator.slide_in_left,
+                                               R.animator.slide_out_right);
     }
    
    
@@ -207,7 +221,7 @@ public class Utility {
     */
     public static String getTimeStamp(String dateStr) {
 
-        Calendar calendar=Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance();
         String today = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String timestamp = "";
