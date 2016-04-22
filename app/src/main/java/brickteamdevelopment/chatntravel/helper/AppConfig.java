@@ -17,6 +17,7 @@ public class AppConfig {
     public static String GET_DETAILS_TAG="getUserDetails";
     public static String UPDATE_DETAILS_TAG="updateDetails";
     public static String SEND_TAG="send";
+    public static String GET_IMAGE_TAG="getUserImage";
 
 
     public static String IS_NEW_CHAT="isNewChat";

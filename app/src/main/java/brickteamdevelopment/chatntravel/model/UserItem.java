@@ -1,8 +1,11 @@
 package brickteamdevelopment.chatntravel.model;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import java.util.Calendar;
 
-public class UserItem {
+public class UserItem implements Parcelable {
 
     private int idUser;
     private String name;
@@ -15,6 +18,53 @@ public class UserItem {
     private String thumbnail;
     private String email;
     private int idDetails;
+
+    protected UserItem(Parcel in) {
+        idUser = in.readInt();
+        name = in.readString();
+        country = in.readString();
+        description = in.readString();
+        job = in.readString();
+        birthYear = in.readInt();
+        visited = in.readString();
+        image = in.readString();
+        thumbnail = in.readString();
+        email = in.readString();
+        idDetails = in.readInt();
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeInt(idUser);
+        dest.writeString(name);
+        dest.writeString(country);
+        dest.writeString(description);
+        dest.writeString(job);
+        dest.writeInt(birthYear);
+        dest.writeString(visited);
+        dest.writeString(image);
+        dest.writeString(thumbnail);
+        dest.writeString(email);
+        dest.writeInt(idDetails);
+    }
+
+    @SuppressWarnings("unused")
+    public static final Parcelable.Creator<UserItem> CREATOR = new Parcelable.Creator<UserItem>() {
+        @Override
+        public UserItem createFromParcel(Parcel in) {
+            return new UserItem(in);
+        }
+
+        @Override
+        public UserItem[] newArray(int size) {
+            return new UserItem[size];
+        }
+    };
 
     public UserItem(int idUser,int idDetails,String name,String country,String description,String job,String visited,String image,String thumbnail,int birthYear) {
 

@@ -11,6 +11,7 @@
         android:protectionLevel="signature" />
 
     <uses-permission android:name="brickteamdevelopment.chatntravel.permission.C2D_MESSAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
@@ -50,6 +51,11 @@
         </activity>
 
         <activity android:name=".activity.SignUpActivity"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustPan">
+        </activity>
+
+        <activity android:name=".activity.FullScreenImageActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustPan">
         </activity>

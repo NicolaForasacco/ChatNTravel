@@ -18,10 +18,4 @@
 
     </android.support.v7.widget.Toolbar>
 
-    <View
-        android:layout_margin="5dp"
-        android:layout_width="match_parent"
-        android:layout_height="1.5dp"
-        android:background="@color/colorDivider"/>
-
 </LinearLayout>

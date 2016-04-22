@@ -155,6 +155,20 @@ public class ProfileActivity extends AppCompatActivity {
         txvVisited = (TextView)findViewById(R.id.visited);
         img = (ImageView)findViewById(R.id.image);
 
+        img.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                    Intent intent = new Intent(getApplicationContext(),FullScreenImageActivity.class);
+                    intent.putExtra(SQLiteHandler.KEY_USER_ID,user.getIdUser());
+                    intent.putExtra(AppConfig.PROFILE_TYPE_TAG,profileType);
+
+                    startActivity(intent);
+                    Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+
+
+            }
+        });
+
         if( ! (profileType == AppConfig.ProfileType.LOGGED_USER)) {
 
             progress = (LinearLayout) findViewById(R.id.progress);
@@ -184,6 +198,7 @@ public class ProfileActivity extends AppCompatActivity {
                             intent.putExtra("user", values);
                             intent.putExtra("isNewChat", true);
                             startActivity(intent);
+                            Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
                         }
                     }
                 });
@@ -203,7 +218,6 @@ public class ProfileActivity extends AppCompatActivity {
             });
         }
     }
-
 
     /*
      * Metodo che effettua la richiesta hhtppost al server richiedendo i dettagli dell'utente attualmente visualizzato
