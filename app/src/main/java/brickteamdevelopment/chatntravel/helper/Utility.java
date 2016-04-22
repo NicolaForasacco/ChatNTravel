@@ -9,12 +9,15 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.media.ExifInterface;
 import android.media.ThumbnailUtils;
+import android.net.Uri;
 import android.util.Base64;
 import android.util.Log;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -35,11 +38,11 @@ public class Utility {
 
     public static String getThumbnailStringFromScaledBitmap(Bitmap scaledBitmap){
     
-        Bitmap resized = ThumbnailUtils.extractThumbnail(scaledBitmap, 80, 80);
+        Bitmap resized = ThumbnailUtils.extractThumbnail(scaledBitmap, 600, 600);
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
         resized.compress(Bitmap.CompressFormat.PNG, 
-                         100, 
+                         100,
                          stream);
 
         byte[] byte_arr = stream.toByteArray();
@@ -53,7 +56,7 @@ public class Utility {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
         scaledBitmap.compress(Bitmap.CompressFormat.PNG, 
-                              80, 
+                              100,
                               stream);
 
         byte[] byte_arr = stream.toByteArray();
@@ -63,7 +66,7 @@ public class Utility {
         return image;
     }
 
-    public static Bitmap createScaledBitmap(String imageUri) {
+    public static Bitmap createScaledBitmap(String imageUri,Context context,Uri path) {
 
         String filePath = imageUri;
         Bitmap scaledBitmap = null;
@@ -74,6 +77,13 @@ public class Utility {
 //      you try the use the bitmap here, you will get null.
         options.inJustDecodeBounds = true;
         Bitmap bmp = BitmapFactory.decodeFile(filePath, options);
+        try {
+            InputStream in = context.getContentResolver().openInputStream(path);
+            bmp = BitmapFactory.decodeStream(in, null, options);
+        } catch (FileNotFoundException e) {
+            // do something
+        }
+
 
         int actualHeight = options.outHeight;
         int actualWidth = options.outWidth;
@@ -121,8 +131,9 @@ public class Utility {
 
         try {
 //          load the bitmap from its path
-            bmp = BitmapFactory.decodeFile(filePath, options);
-        } catch (OutOfMemoryError exception) {
+            InputStream in = context.getContentResolver().openInputStream(path);
+            bmp = BitmapFactory.decodeStream(in, null, options);
+        } catch (Exception exception) {
             exception.printStackTrace();
 
         }

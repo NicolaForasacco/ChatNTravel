@@ -169,7 +169,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
     public void updateDetails(UserItem user){
         SQLiteDatabase db = getWritableDatabase();
-        ContentValues values=new ContentValues();
+        ContentValues values = new ContentValues();
 
 
         String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
@@ -216,6 +216,28 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                 values.put(KEY_ID_DETAILS,user.getIdDetails());
                 db.update(USERS_TABLE, values, KEY_USER_ID + "=?", new String[]{Integer.toString(user.getIdUser())});
             }
+        }
+        db.close();
+    }
+
+    public void updateUserImage(int idUser,String image){
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+
+        String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
+        Cursor cursor=db.rawQuery(query, new String[]{Integer.toString(idUser)});
+        cursor.moveToFirst();
+
+        if(cursor.getCount()>0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
+
+            cursor.moveToFirst();
+            int idDet=cursor.getInt(cursor.getColumnIndex(KEY_ID_DETAILS));
+
+            values=new ContentValues();
+            values.put(KEY_IMAGE,image);
+            db.update(DETAILS_TABLE, values, KEY_ID_DETAILS + "=?", new String[]{Integer.toString(idDet)});
+
         }
         db.close();
     }

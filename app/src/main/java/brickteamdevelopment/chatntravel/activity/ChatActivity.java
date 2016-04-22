@@ -14,6 +14,7 @@ import android.support.v7.widget.Toolbar;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -123,6 +124,11 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
         ((TextView)findViewById(R.id.name)).setText(user.getName());
         ((TextView)findViewById(R.id.country)).setText(user.getCountry());
+
+        if(user.thumbnailIsNotNull())
+            ((ImageView)findViewById(R.id.chat_img)).setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+        else
+            ((ImageView)findViewById(R.id.chat_img)).setImageResource(R.drawable.hoc);
 
         findViewById(R.id.chat_info).setOnClickListener(new View.OnClickListener() {
             @Override
