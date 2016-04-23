@@ -208,6 +208,7 @@ public class EditProfileActivity extends AppCompatActivity {
             Toast.makeText(this, "Something went wrong", Toast.LENGTH_LONG).show();
         }
     }
+
     public String getPath(Uri uri) {
         // just some safety built in
         if( uri == null ) {

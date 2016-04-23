@@ -38,7 +38,7 @@ public class Utility {
 
     public static String getThumbnailStringFromScaledBitmap(Bitmap scaledBitmap){
     
-        Bitmap resized = ThumbnailUtils.extractThumbnail(scaledBitmap, 600, 600);
+        Bitmap resized = ThumbnailUtils.extractThumbnail(scaledBitmap, 200, 200);
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
         resized.compress(Bitmap.CompressFormat.PNG, 

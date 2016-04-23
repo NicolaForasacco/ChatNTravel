@@ -222,7 +222,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
     public void updateUserImage(int idUser,String image){
         SQLiteDatabase db = getWritableDatabase();
-        ContentValues values = new ContentValues();
+        ContentValues values;
 
 
         String query="SELECT * FROM "+USERS_TABLE+" WHERE "+KEY_USER_ID+"=?";
@@ -231,7 +231,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
         if(cursor.getCount()>0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
 
-            cursor.moveToFirst();
             int idDet=cursor.getInt(cursor.getColumnIndex(KEY_ID_DETAILS));
 
             values=new ContentValues();
