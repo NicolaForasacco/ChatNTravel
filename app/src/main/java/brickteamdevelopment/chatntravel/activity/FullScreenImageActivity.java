@@ -38,15 +38,14 @@ public class FullScreenImageActivity  extends AppCompatActivity {
 
         db = new SQLiteHandler(getApplicationContext());
         session = new SessionManager(getApplicationContext());
-        Intent intent=getIntent();
 
         AppConfig.ProfileType profileType = (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
 
 
             if(profileType == AppConfig.ProfileType.LOGGED_USER){
-
+                (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
                 user = db.getUserDetails(session.loggedUser());
-                showImage(user.getImage());
+                showImage();
 
             }else {
 
@@ -54,18 +53,26 @@ public class FullScreenImageActivity  extends AppCompatActivity {
                 int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
                 getUserImage(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
                 user = db.getUserDetails(idUser);
-                if(user!=null)
-                    showImage(user.getImage());
+
+                if(user!=null){
+                    showImage();
+                }
+
 
         }
 
 
     }
 
-    public void showImage(String image){
-       if(image!=null&&image.compareTo("")!=0){
+    public void showImage(){
+       if(user.imageIsNotNull()){
            (findViewById(R.id.full_image)).setVisibility(View.VISIBLE);
-           ((ImageView)findViewById(R.id.full_image)).setImageBitmap(Utility.getBitmap(image));
+           ((ImageView)findViewById(R.id.full_image)).setImageBitmap(Utility.getBitmap(user.getImage()));
+       }else {
+           if(user.thumbnailIsNotNull()){
+               (findViewById(R.id.full_image)).setVisibility(View.VISIBLE);
+               ((ImageView)findViewById(R.id.full_image)).setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+           }
        }
 
     }
@@ -85,9 +92,9 @@ public class FullScreenImageActivity  extends AppCompatActivity {
                         (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
 
                         String image=jObj.getString(SQLiteHandler.KEY_IMAGE);
-
+                        user.setImage(image);
                         db.updateUserImage(idUser,image);  // Se aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
-                        showImage(image);
+                        showImage();
 
                     } else {
                         String errorMsg = jObj.getString("error_msg");

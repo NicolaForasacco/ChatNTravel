@@ -1,12 +1,22 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.design.widget.FloatingActionButton;
+import android.support.v4.app.ActivityCompat;
+import android.support.v4.app.ActivityOptionsCompat;
+import android.support.v4.util.Pair;
 import android.support.v7.app.AppCompatActivity;
+import android.support.v7.widget.LinearLayoutCompat;
 import android.support.v7.widget.Toolbar;
+import android.util.TypedValue;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewAnimationUtils;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -113,6 +123,18 @@ public class ProfileActivity extends AppCompatActivity {
             img.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
         else
             img.setImageResource(R.drawable.hoc);
+
+
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+
+        ViewGroup.LayoutParams params = findViewById(R.id.lyt_back_image).getLayoutParams();
+        params.height = img.getHeight()/2;
+        findViewById(R.id.lyt_back_image).setLayoutParams(params);
+
+        super.onWindowFocusChanged(hasFocus);
     }
 
     @Override
@@ -162,8 +184,14 @@ public class ProfileActivity extends AppCompatActivity {
                     intent.putExtra(SQLiteHandler.KEY_USER_ID,user.getIdUser());
                     intent.putExtra(AppConfig.PROFILE_TYPE_TAG,profileType);
 
-                    startActivity(intent);
-                    Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+                    ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                            ProfileActivity.this,
+                            new Pair<View, String>(img,
+                                    "transition_image")
+                 );
+                ActivityCompat.startActivity(ProfileActivity.this, intent, options.toBundle());
+                   // startActivity(intent);
+                   // Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
 
 
             }
@@ -203,24 +231,11 @@ public class ProfileActivity extends AppCompatActivity {
                     }
                 });
             }
-        }else {
-
-            editBtn = (Button) findViewById(R.id.edit);
-            editBtn.setVisibility(View.VISIBLE);
-
-            editBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
-                    startActivity(intent);
-                    Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
-                }
-            });
         }
     }
 
     /*
-     * Metodo che effettua la richiesta hhtppost al server richiedendo i dettagli dell'utente attualmente visualizzato
+     * Metodo che effettua la richiesta httppost al server richiedendo i dettagli dell'utente attualmente visualizzato
      */
     public void getUserDetails(final int idUser){
 
@@ -256,7 +271,7 @@ public class ProfileActivity extends AppCompatActivity {
                                 country,
                                 description,
                                 job, visited,
-                                "",
+                                user.getImage(),
                                 thumbnail,
                                 birthYear);
 
@@ -295,16 +310,46 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+
+        if(profileType==AppConfig.ProfileType.LOGGED_USER)
+            getMenuInflater().inflate(R.menu.menu_profile,menu);
+
+        return super.onCreateOptionsMenu(menu);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        switch (id)
-        {
+        switch (id) {
             case android.R.id.home:
                 super.onOptionsItemSelected(item);
                 this.finish();
                 Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
                 break;
+            case R.id.edit:
+                super.onOptionsItemSelected(item);
+                Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
+
+
+                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                        // the context of the activity
+                        ProfileActivity.this,
+
+                        // For each shared element, add to this method a new Pair item,
+                        // which contains the reference of the view we are transitioning *from*,
+                        // and the value of the transitionName attribute
+                        new Pair<View, String>(img,
+                                "transition_image")
+                );
+                ActivityCompat.startActivity(ProfileActivity.this, intent, options.toBundle());
+
+
+                //startActivity(intent);
+                // Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+                break;
         }
+
         return true;
     }
 }
