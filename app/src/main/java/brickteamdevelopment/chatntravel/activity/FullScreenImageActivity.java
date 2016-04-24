@@ -45,22 +45,21 @@ public class FullScreenImageActivity  extends AppCompatActivity {
             if(profileType == AppConfig.ProfileType.LOGGED_USER){
                 (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
                 user = db.getUserDetails(session.loggedUser());
-                showImage();
+
 
             }else {
 
                 // Se l'utente da visualizzare non è quello loggato
                 int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-                getUserImage(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+                  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
                 user = db.getUserDetails(idUser);
 
-                if(user!=null){
-                    showImage();
-                }
 
-
+            }
+        getUserImage(user.getIdUser());
+        if(user!=null){
+            showImage();
         }
-
 
     }
 

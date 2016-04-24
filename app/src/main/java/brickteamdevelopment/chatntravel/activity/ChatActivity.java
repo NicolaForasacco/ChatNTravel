@@ -1,5 +1,6 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -68,6 +69,9 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chat_layout);
+
+        NotificationManager notifManager= (NotificationManager) getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        notifManager.cancelAll();
         pref= new SessionManager(getApplicationContext());
 
         idUser = pref.loggedUser();
@@ -153,29 +157,29 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
                 String message = messageTxv.getText().toString();
                 messageTxv.setText("");
+                if(!message.isEmpty()){
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    String strDate = sdf.format(Calendar.getInstance().getTime());
 
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                String strDate = sdf.format(Calendar.getInstance().getTime());
+                    lastMessageId = db.insertMessage(idUser,
+                            user,
+                            message,
+                            strDate);
 
-                lastMessageId = db.insertMessage(idUser,
-                        user,
-                        message,
-                        strDate);
+                    MessageItem messageItem = new MessageItem(lastMessageId,
+                            message,
+                            strDate,
+                            idUser,
+                            idChat,
+                            false);
 
-                MessageItem messageItem = new MessageItem(lastMessageId,
-                        message,
-                        strDate,
-                        idUser,
-                        idChat,
-                        false);
-
-                int lastId= messageListAdapter.insert(messageItem);
-                messageListAdapter.notifyDataSetChanged();
-                messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+                    int lastId= messageListAdapter.insert(messageItem);
+                    messageListAdapter.notifyDataSetChanged();
+                    messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
 
 
-                sendMessage(message, strDate);
-
+                    sendMessage(message, strDate);
+                }
             }
         });
     }

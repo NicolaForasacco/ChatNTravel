@@ -5,6 +5,7 @@ public class AppConfig {
     public static String URL_DETAILS="http://brick86.altervista.org/details.php";
     public static String URL_SEARCH="http://brick86.altervista.org/search.php";
     public static String URL_SEND="http://brick86.altervista.org/send.php";
+    public static String URL_LOGIN="http://brick86.altervista.org/login.php";
 
     public static String ProjId="64433771869";
 
@@ -14,6 +15,8 @@ public class AppConfig {
 
     public static String TAG="tag";
     public static String SIGNUP_TAG="signup";
+    public static String LOGIN_TAG="login";
+
     public static String SEARCH_TAG="search";
     public static String GET_DETAILS_TAG="getUserDetails";
     public static String UPDATE_DETAILS_TAG="updateDetails";

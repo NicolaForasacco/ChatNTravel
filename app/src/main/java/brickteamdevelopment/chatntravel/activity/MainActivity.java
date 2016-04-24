@@ -1,5 +1,6 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -85,6 +86,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 registerGCM();
             componentInit();
         }
+
+        NotificationManager notifManager= (NotificationManager) getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        notifManager.cancelAll();
     }
 
     private void componentInit(){
@@ -352,6 +356,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         LocalBroadcastManager.getInstance(this).registerReceiver(
                 mBroadcastReceiver, new IntentFilter("message"));
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter(AppConfig.NO_INTERNET_CONNECTION));
+
         if( ! isUserSearching)
             showChatList();
     }
@@ -389,6 +394,18 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             }
         }
     };
+
+    @Override
+    protected void onPause() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+        super.onStop();
+    }
 
     private boolean checkPlayServices() {
 

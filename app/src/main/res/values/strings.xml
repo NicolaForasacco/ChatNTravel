@@ -11,6 +11,9 @@
     <string name="editprofile">Edit your profile</string>
     <string name="waiting_delivery">Waiting for delivery..</string>
     <string name="delivered">Delivered</string>
+    <string name="messages">messages</string>
+    <string name="messages_in">messages in</string>
+    <string name="chats">chats</string>
 
     <string-array name="Country">
         <item>Andorra</item>
