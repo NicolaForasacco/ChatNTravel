@@ -4,8 +4,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.support.design.widget.FloatingActionButton;
+import android.support.design.widget.Snackbar;
+import android.support.v4.app.ActivityCompat;
+import android.support.v4.app.ActivityOptionsCompat;
 import android.support.v4.content.LocalBroadcastManager;
+import android.support.v4.util.Pair;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.support.v7.widget.LinearLayoutManager;
@@ -304,20 +309,37 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     public void onItemClick(View view, int position) {
 
         Intent intent;
+
         if( ! isUserSearching){
 
             intent = new Intent(getApplicationContext(), ChatActivity.class);
             intent.putExtra(AppConfig.IS_NEW_CHAT, false);
             intent.putExtra(SQLiteHandler.KEY_USER_ID, chatListAdapter.data.get(position).getIdRecipient());
+            startActivity(intent);
+            Utility.startActivityTransition(MainActivity.this,true);
+
         }else {
 
             intent = new Intent(getApplicationContext(), ProfileActivity.class);
             intent.putExtra(SQLiteHandler.KEY_USER_ID, profileListAdapter.data.get(position).getIdUser());
             intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.NEW_CONTACT);
-        }
 
-        startActivity(intent);
-        Utility.startActivityTransition(MainActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                    // the context of the activity
+                    MainActivity.this,
+
+                    // For each shared element, add to this method a new Pair item,
+                    // which contains the reference of the view we are transitioning *from*,
+                    // and the value of the transitionName attribute
+                    new Pair<View, String>( view.findViewById(R.id.title),
+                            "transition_name"),
+                    new Pair<View, String>( view.findViewById(R.id.subtitle),
+                            "transition_country"),
+                    new Pair<View, String>(view.findViewById(R.id.img),
+                            "transition_image")
+            );
+            ActivityCompat.startActivity(MainActivity.this, intent, options.toBundle());
+        }
     }
 
     @Override
@@ -329,7 +351,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         LocalBroadcastManager.getInstance(this).registerReceiver(
                 mBroadcastReceiver, new IntentFilter("message"));
-
+        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter(AppConfig.NO_INTERNET_CONNECTION));
         if( ! isUserSearching)
             showChatList();
     }
@@ -343,8 +365,28 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         @Override
         public void onReceive(Context context, Intent intent) {
 
-            if( ! isUserSearching)
-                showChatList();
+            if(intent.getAction().equals(AppConfig.SENT_TOKEN_TO_SERVER)){
+
+            }else if(intent.getAction().equals(AppConfig.NO_INTERNET_CONNECTION)){
+                Snackbar snackbar = Snackbar
+                        .make((findViewById(R.id.coordinator_lyt)), "No internet connection!", Snackbar.LENGTH_INDEFINITE)
+                        .setAction("RETRY", new View.OnClickListener() {
+                            @Override
+                            public void onClick(View view) {
+                                registerGCM();
+                            }
+                        });
+
+                snackbar.setActionTextColor(Color.RED);
+
+                View sbView = snackbar.getView();
+                TextView textView = (TextView) sbView.findViewById(android.support.design.R.id.snackbar_text);
+                textView.setTextColor(Color.WHITE);
+                snackbar.show();
+            }else{
+                if( ! isUserSearching)
+                    showChatList();
+            }
         }
     };
 

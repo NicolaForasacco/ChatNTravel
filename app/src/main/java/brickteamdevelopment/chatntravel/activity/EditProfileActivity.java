@@ -159,7 +159,7 @@ public class EditProfileActivity extends AppCompatActivity {
             spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf( user.getBirthYear() )));
 
         if(user.imageIsNotNull())
-            imgView.setImageBitmap(Utility.getBitmap( user.getImage() ));
+            imgView.setImageBitmap(Utility.getBitmap( user.getThumbnail() ));
     }
 
     private static int RESULT_LOAD_IMG = 1;
@@ -196,10 +196,11 @@ public class EditProfileActivity extends AppCompatActivity {
 
                 Bitmap scaledBitmap = Utility.createScaledBitmap(getPath(selectedImage),getApplicationContext(),selectedImage);
 
-                imgView.setImageBitmap(scaledBitmap);
+
 
                 user.setImage(Utility.getImageStringFromScaledBitmap(scaledBitmap));
                 user.setThumbnail(Utility.getThumbnailStringFromScaledBitmap(scaledBitmap));
+                imgView.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
 
             } else {
                 Toast.makeText(this, "You haven't picked Image", Toast.LENGTH_LONG).show();

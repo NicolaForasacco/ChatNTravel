@@ -225,8 +225,25 @@ public class ProfileActivity extends AppCompatActivity {
                             Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
                             intent.putExtra("user", values);
                             intent.putExtra("isNewChat", true);
-                            startActivity(intent);
-                            Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+
+                            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                    // the context of the activity
+                                    ProfileActivity.this,
+
+                                    // For each shared element, add to this method a new Pair item,
+                                    // which contains the reference of the view we are transitioning *from*,
+                                    // and the value of the transitionName attribute
+                                    new Pair<View, String>( txvName,
+                                            "transition_name"),
+                                    new Pair<View, String>(txvCountry,
+                                            "transition_country"),
+                                    new Pair<View, String>(img,
+                                            "transition_image")
+                            );
+
+
+                            ActivityCompat.startActivity(ProfileActivity.this, intent, options.toBundle());
+                            //Utility.startActivityTransition(ProfileActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
                         }
                     }
                 });
@@ -306,7 +323,7 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
+        //Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
     }
 
     @Override
@@ -325,7 +342,7 @@ public class ProfileActivity extends AppCompatActivity {
             case android.R.id.home:
                 super.onOptionsItemSelected(item);
                 this.finish();
-                Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
+                //Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
                 break;
             case R.id.edit:
                 super.onOptionsItemSelected(item);

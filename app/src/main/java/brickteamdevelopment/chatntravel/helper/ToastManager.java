@@ -24,11 +24,10 @@ public class ToastManager {
         } else if (error instanceof ServerError) {
             //TODO
         } else if (error instanceof NetworkError) {
-            //TODO
+            Toast.makeText(context, "Internet error",
+                    Toast.LENGTH_LONG).show();
         } else if (error instanceof ParseError) {
             //TODO
         }
-        Toast.makeText(context,error.getMessage(), Toast.LENGTH_LONG).show();
-
     }
 }

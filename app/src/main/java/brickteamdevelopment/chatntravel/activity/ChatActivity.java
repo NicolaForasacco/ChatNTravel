@@ -6,7 +6,10 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.support.v4.app.ActivityCompat;
+import android.support.v4.app.ActivityOptionsCompat;
 import android.support.v4.content.LocalBroadcastManager;
+import android.support.v4.util.Pair;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -137,9 +140,10 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                 Intent intent = new Intent(ChatActivity.this, ProfileActivity.class);
                 intent.putExtra(SQLiteHandler.KEY_USER_ID, user.getIdUser());
                 intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.KNOWN_CONTACT);
-                startActivity(intent);
 
-                Utility.startActivityTransition(ChatActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
+
+                startActivity(intent);
+                Utility.startActivityTransition(ChatActivity.this,true);
             }
         });
 
@@ -165,9 +169,10 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                         idChat,
                         false);
 
-                messageListAdapter.insert(messageItem);
+                int lastId= messageListAdapter.insert(messageItem);
                 messageListAdapter.notifyDataSetChanged();
                 messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+
 
                 sendMessage(message, strDate);
 
