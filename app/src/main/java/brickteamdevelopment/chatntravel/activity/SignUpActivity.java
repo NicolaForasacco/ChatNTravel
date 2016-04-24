@@ -47,8 +47,8 @@ public class SignUpActivity extends AppCompatActivity {
         ((Button)findViewById(R.id.login)).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //startActivity(new Intent(getApplicationContext(), LoginActivity.class));
-                //finish();
+                startActivity(new Intent(getApplicationContext(), LoginActivity.class));
+                finish();
             }
         });
 

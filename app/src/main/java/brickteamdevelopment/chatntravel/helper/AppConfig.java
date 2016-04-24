@@ -5,6 +5,7 @@ public class AppConfig {
     public static String URL_DETAILS="https://your-server.example.com/details.php";
     public static String URL_SEARCH="https://your-server.example.com/search.php";
     public static String URL_SEND="https://your-server.example.com/send.php";
+    public static String URL_LOGIN="https://your-server.example.com/login.php";
 
     public static String ProjId="YOUR_GCM_PROJECT_ID";
 
@@ -14,6 +15,8 @@ public class AppConfig {
 
     public static String TAG="tag";
     public static String SIGNUP_TAG="signup";
+    public static String LOGIN_TAG="login";
+
     public static String SEARCH_TAG="search";
     public static String GET_DETAILS_TAG="getUserDetails";
     public static String UPDATE_DETAILS_TAG="updateDetails";

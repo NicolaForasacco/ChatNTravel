@@ -1,5 +1,6 @@
 package brickteamdevelopment.chatntravel.gcm;
 
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -140,32 +141,29 @@ public class MyGcmPushReceiver extends GcmListenerService {
     }
 
     private void showNotification(String message,int idChat){
+
         int numeroTotMessaggi=0;
         int numeroTotChat=0;
 
         List<ChatItem> chatList= db.getChatList();
-        for(int i=0;i<chatList.size();i++){
-            int newMessages=sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
-            if(newMessages>0){
-                numeroTotMessaggi+=newMessages;
-                numeroTotChat++;
-            }
-        }
-
 
         NotificationManager notificationManager= (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-        CharSequence contentTitle=(numeroTotChat<2)? db.getUserDetails(idChat).getName():getString(R.string.app_name);
+        CharSequence contentTitle=getString(R.string.app_name);
 
         CharSequence contentText="";
 
-        if(numeroTotChat<2){
-            if(numeroTotMessaggi<2)
-                contentText=message;
-            else
-                contentText=numeroTotMessaggi+" messaggi";
-        }else {
-            contentText=(numeroTotMessaggi+" messaggi in "+numeroTotChat);
+        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+
+        NotificationCompat.InboxStyle inbox=new NotificationCompat.InboxStyle ();
+
+        for(int i=0;i<chatList.size();i++){
+            int newMessages=sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
+            if(newMessages>0){
+                inbox.addLine(chatList.get(i).getRecipientName()+": "+chatList.get(i).getLastMessage());
+                numeroTotMessaggi+=newMessages;
+                numeroTotChat++;
+            }
         }
 
         Intent resultIntent;
@@ -179,16 +177,33 @@ public class MyGcmPushReceiver extends GcmListenerService {
         PendingIntent resultPendingIntent = PendingIntent.getActivity(this, 0,
                 resultIntent, PendingIntent.FLAG_ONE_SHOT);
 
-        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        Bitmap bitmap=(numeroTotChat<2)?Utility.getBitmap(chatList.get(0).getThumbnail()): BitmapFactory.decodeResource(getResources(),R.mipmap.ic_launcher) ;
+        if(numeroTotChat<2){
+            if(numeroTotMessaggi<2)
+                contentText=message;
+            else
+                inbox.setSummaryText(numeroTotMessaggi+" "+getString(R.string.messages));
+        }else
+            inbox.setSummaryText(numeroTotMessaggi+" "+getString(R.string.messages_in)+" "+numeroTotChat+" "+getString(R.string.chats));
+
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
                 .setSmallIcon(R.drawable.hoc)
-                .setLargeIcon(bitmap)
                 .setContentTitle(contentTitle)
                 .setContentText(contentText)
                 .setContentIntent(resultPendingIntent)
-                .setSound(sound);
+                .setSound(sound)
+                .setStyle(inbox);
+
+
+        if(numeroTotChat<2){
+            for(int i=0;i<chatList.size();i++){
+                if(idChat==chatList.get(i).getIdRecipient()){
+                    Bitmap bitmap=Utility.getBitmap(chatList.get(i).getThumbnail());
+                    mBuilder.setLargeIcon(bitmap);
+                }
+            }
+        }
+
         notificationManager.notify(1, mBuilder.build());
     }
 
