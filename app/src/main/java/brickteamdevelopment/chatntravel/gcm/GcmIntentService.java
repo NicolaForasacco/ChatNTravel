@@ -23,6 +23,7 @@ import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
 import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.ToastManager;
 
 public class GcmIntentService extends IntentService {
 
@@ -120,7 +121,9 @@ public class GcmIntentService extends IntentService {
             public void onErrorResponse(VolleyError error) {
                 NetworkResponse networkResponse = error.networkResponse;
                 //Log.e(TAG, "Volley error: " + error.getMessage() + ", code: " + networkResponse);
-                Toast.makeText(getApplicationContext(), "Volley error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+
+                Intent noInternet = new Intent(AppConfig.NO_INTERNET_CONNECTION);
+                LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(noInternet);
             }
         }) {
 

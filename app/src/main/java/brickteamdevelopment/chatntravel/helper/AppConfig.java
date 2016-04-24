@@ -10,6 +10,7 @@ public class AppConfig {
 
     public static String SENT_TOKEN_TO_SERVER="sent_token_to_server";
     public static String REGISTRATION_COMPLETE="registration_complete";
+    public static String NO_INTERNET_CONNECTION="No internet connection";
 
     public static String TAG="tag";
     public static String SIGNUP_TAG="signup";

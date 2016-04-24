@@ -58,14 +58,16 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
                 data.get(i).setSended(true);
     }
 
-    public void insert(MessageItem m){
+    public int insert(MessageItem m){
 
         if(data.size() == 0){
             data = new ArrayList<MessageItem>();
             data.add(m);
         }else {
             data.add(m);
+
         }
+        return data.size()-1;
     }
 
     @Override
@@ -101,6 +103,28 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
        else
            return 0;
     }
+
+    public View getView(int position, View convertView, ViewGroup parent) {
+
+
+
+        MyViewHolder holder;
+        if(convertView==null){
+
+            convertView = LayoutInflater.from(context).inflate(R.layout.message_sent_row,null);
+            holder = new MyViewHolder(convertView);
+            holder.messageText = (TextView)convertView.findViewById(R.id.textView_messageText);
+            holder.messageTime = (TextView)convertView.findViewById(R.id.textView_messageTime);
+            holder.messageState = (TextView)convertView.findViewById(R.id.messageState);
+            convertView.setTag("holder");
+        }
+        else
+        {
+            holder = (MyViewHolder) convertView.getTag();
+        }
+        return holder.itemView;
+    }
+
 
     @Override
     public int getItemCount() {
