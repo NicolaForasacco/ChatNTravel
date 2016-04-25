@@ -61,6 +61,7 @@ public class ProfileActivity extends AppCompatActivity {
     private LinearLayout progress;
     private FloatingActionButton fab;
     private UserItem user;
+    private boolean isUserDetailsChecked=false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,24 +80,8 @@ public class ProfileActivity extends AppCompatActivity {
         session = new SessionManager(getApplicationContext());
         componentInit();
 
-        if(profileType == AppConfig.ProfileType.LOGGED_USER){
-            
-            user = db.getUserDetails(session.loggedUser());
-            showDetails();
-        }else {
-            
-            // Se l'utente da visualizzare non è quello loggato
-            int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            getUserDetails(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
-            user = db.getUserDetails(idUser);  // Si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
-
-            if(user != null){
-                showDetails();
-            }else {
-                findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
-                progress.setVisibility(View.VISIBLE);
-            }
-        }
+        if(!isUserDetailsChecked)
+            checkDetails();
     }
 
     public void showDetails(){
@@ -142,6 +127,12 @@ public class ProfileActivity extends AppCompatActivity {
         super.onResume();
         componentInit();
 
+        if(!isUserDetailsChecked)
+            checkDetails();
+    }
+
+    public void checkDetails(){
+
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
             user = db.getUserDetails(session.loggedUser());
@@ -150,15 +141,18 @@ public class ProfileActivity extends AppCompatActivity {
 
             // Se l'utente da visualizzare non è quello loggato
             int idUser = getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            getUserDetails(idUser);  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+
             user = db.getUserDetails(idUser);  // Si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
 
             if(user != null){
                 showDetails();
             }else {
+                user=new UserItem();
                 findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
                 progress.setVisibility(View.VISIBLE);
             }
+
+            getUserDetails(idUser,user.getImage());  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
         }
     }
 
@@ -254,8 +248,9 @@ public class ProfileActivity extends AppCompatActivity {
     /*
      * Metodo che effettua la richiesta httppost al server richiedendo i dettagli dell'utente attualmente visualizzato
      */
-    public void getUserDetails(final int idUser){
+    public void getUserDetails(final int idUser, final String image){
 
+        isUserDetailsChecked = true;
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_DETAILS, new Response.Listener<String>() {
 
@@ -282,13 +277,14 @@ public class ProfileActivity extends AppCompatActivity {
                         int birthYear = ( ! details.isNull(SQLiteHandler.KEY_BYEAR))? details.getInt(SQLiteHandler.KEY_BYEAR): 0;
                         String country = details.getString(SQLiteHandler.KEY_COUNTRY);
 
+
                         user = new UserItem(idUser,
                                 idDetails,
                                 name,
                                 country,
                                 description,
                                 job, visited,
-                                user.getImage(),
+                                image,
                                 thumbnail,
                                 birthYear);
 
@@ -318,6 +314,12 @@ public class ProfileActivity extends AppCompatActivity {
         };
 
         AppController.getInstance().addToRequestQueue(strReq,AppConfig.GET_DETAILS_TAG, getApplicationContext());
+    }
+
+    @Override
+    protected void onPause() {
+        isUserDetailsChecked=false;
+        super.onPause();
     }
 
     @Override
