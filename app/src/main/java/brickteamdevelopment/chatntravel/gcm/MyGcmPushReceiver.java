@@ -77,8 +77,9 @@ public class MyGcmPushReceiver extends GcmListenerService {
             db.insertMessage(idSender, idSender, message, sendedAt);
             sessionManager.addNotification(idSender);
 
-            sendMessageIntent();
             showNotification(message,idSender);
+            sendMessageIntent();
+
         }else{
             getUserDetails(idSender,message,sendedAt);
         }
@@ -114,8 +115,9 @@ public class MyGcmPushReceiver extends GcmListenerService {
                         db.insertMessage(idUser,user,message,sendedAt);
                         sessionManager.addNotification(idUser);
 
-                        sendMessageIntent();
                         showNotification(message,idUser);
+                        sendMessageIntent();
+
                     } else {
                         String errorMsg = jObj.getString("error_msg");
                         Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();

@@ -1,6 +1,5 @@
 package brickteamdevelopment.chatntravel.activity;
 
-import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -87,8 +86,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             componentInit();
         }
 
-        NotificationManager notifManager= (NotificationManager) getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
-        notifManager.cancelAll();
+
     }
 
     private void componentInit(){
@@ -353,6 +351,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     protected void onResume() {
         super.onResume();
 
+        Utility.cancelNotification(getApplicationContext());
+
         LocalBroadcastManager.getInstance(this).registerReceiver(
                 mBroadcastReceiver, new IntentFilter("message"));
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter(AppConfig.NO_INTERNET_CONNECTION));
@@ -389,6 +389,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 textView.setTextColor(Color.WHITE);
                 snackbar.show();
             }else{
+                Utility.cancelNotification(getApplicationContext());
                 if( ! isUserSearching)
                     showChatList();
             }
