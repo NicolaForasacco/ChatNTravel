@@ -59,7 +59,8 @@ public class GcmIntentService extends IntentService {
         try {
             InstanceID instanceID = InstanceID.getInstance(this);
             String token = instanceID.getToken(AppConfig.ProjId,
-                    GoogleCloudMessaging.INSTANCE_ID_SCOPE, null);
+                                            GoogleCloudMessaging.INSTANCE_ID_SCOPE,
+                                            null);
 
 
             //sending the registration id to our server
@@ -78,7 +79,7 @@ public class GcmIntentService extends IntentService {
 
     private void sendRegistrationToServer(final String token) {
 
-        final String tag_string_req="updateGcmRegId";
+        final String tag_string_req = "updateGcmRegId";
         // checking for valid login session
         final int idUser = new SessionManager(getApplicationContext()).loggedUser();
         if (idUser == 0) {
