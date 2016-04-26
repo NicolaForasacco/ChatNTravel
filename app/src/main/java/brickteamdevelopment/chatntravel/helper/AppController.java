@@ -24,15 +24,16 @@ public class AppController extends Application {
 
     public static synchronized AppController getInstance()
     {
-        if(mInstance==null)
-        {mInstance=new AppController();}
+        if(mInstance == null)
+            mInstance = new AppController();
+            
         return mInstance;
     }
 
     public RequestQueue getRequestQueue(Context context) {
-        if (mRequestQueue == null) {
+        if (mRequestQueue == null)
             mRequestQueue = Volley.newRequestQueue(context);
-        }
+        
 
         return mRequestQueue;
     }
@@ -48,9 +49,9 @@ public class AppController extends Application {
     }
 
     public void cancelPendingRequests(Object tag) {
-        if (mRequestQueue != null) {
+        if (mRequestQueue != null)
             mRequestQueue.cancelAll(tag);
 
-        }
+        
     }
 }
