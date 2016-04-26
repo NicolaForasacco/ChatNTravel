@@ -8,7 +8,7 @@ public class ProgressDialogManager {
     private static ProgressDialog pDialog;
 
     public ProgressDialogManager(Context context){
-        pDialog=new ProgressDialog(context);
+        pDialog = new ProgressDialog(context);
     }
 
     public void setMessage(String message){
