@@ -55,39 +55,47 @@ public class MyGcmPushReceiver extends GcmListenerService {
     public void onMessageReceived(String from, Bundle bundle) {
         String title = bundle.getString("title");
         String data = bundle.getString("data");
-        String message="";
-        String sendedAt="";
-        int idSender=-1;
+        String message = "";
+        String sendedAt = "";
+        int idSender = -1;
 
 
         try {
-            JSONObject obj=new JSONObject(data);
-            message=obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
-            idSender=obj.getInt(SQLiteHandler.KEY_SENDER);
-            sendedAt=obj.getString(SQLiteHandler.KEY_SENDED_AT);
+            JSONObject obj = new JSONObject(data);
+            message = obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
+            idSender = obj.getInt(SQLiteHandler.KEY_SENDER);
+            sendedAt = obj.getString(SQLiteHandler.KEY_SENDED_AT);
 
         } catch (JSONException e) {
             e.printStackTrace();
         }
 
-        db=new SQLiteHandler(getApplicationContext());
-        sessionManager=new SessionManager(getApplicationContext());
+        db = new SQLiteHandler(getApplicationContext());
+        sessionManager = new SessionManager(getApplicationContext());
 
-        if(db.isUserExists(idSender)&&db.isChatExists(idSender)){
-            db.insertMessage(idSender, idSender, message, sendedAt);
+        if(db.isUserExists(idSender) && db.isChatExists(idSender)){
+        
+            db.insertMessage(idSender,
+                            idSender,
+                            message,
+                            sendedAt);
+                             
             sessionManager.addNotification(idSender);
 
-            showNotification(message,idSender);
+            showNotification(message, 
+                            idSender);
+                             
             sendMessageIntent();
 
         }else{
-            getUserDetails(idSender,message,sendedAt);
+            getUserDetails(idSender,
+                        message,
+                        sendedAt);
         }
     }
 
-    public void getUserDetails(final int idUser,final String message,final String sendedAt){
+    public void getUserDetails(final int idUser, final String message, final String sendedAt){
         final String tag_string_req = "getUserDetails";
-        final String mCode="0000";
 
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -101,21 +109,28 @@ public class MyGcmPushReceiver extends GcmListenerService {
                     if (!error) {
                         JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
-                        UserItem user=new UserItem();
+                        UserItem user = new UserItem();
                         user.setIdUser(idUser);
                         user.setName(jObj.getString(SQLiteHandler.KEY_NAME));
+                        
                         user.setIdDetails(details.getInt(SQLiteHandler.KEY_ID_DETAILS));
                         user.setDescription(details.getString(SQLiteHandler.KEY_DESCRIPTION));
                         user.setJob(details.getString(SQLiteHandler.KEY_JOB));
                         user.setVisited(details.getString(SQLiteHandler.KEY_VISITED));
                         user.setThumbnail(details.getString(SQLiteHandler.KEY_THUMBNAIL));
-                        user.setBirthYear((details.isNull(SQLiteHandler.KEY_BYEAR))?details.getInt(SQLiteHandler.KEY_BYEAR):0);
+                        user.setBirthYear((details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
                         user.setCountry(details.getString(SQLiteHandler.KEY_COUNTRY));
 
-                        db.insertMessage(idUser,user,message,sendedAt);
+                        db.insertMessage(idUser,
+                                        user,
+                                        message,
+                                        sendedAt);
+                                        
                         sessionManager.addNotification(idUser);
 
-                        showNotification(message,idUser);
+                        showNotification(message,
+                                        idUser);
+                                        
                         sendMessageIntent();
 
                     } else {
@@ -139,53 +154,69 @@ public class MyGcmPushReceiver extends GcmListenerService {
             }
         };
 
-        AppController.getInstance().addToRequestQueue(strReq, tag_string_req, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq, 
+                                                    tag_string_req, 
+                                                    getApplicationContext());
     }
 
-    private void showNotification(String message,int idChat){
+    private void showNotification(String message, int idChat){
 
-        int numeroTotMessaggi=0;
-        int numeroTotChat=0;
+        int numeroTotMessaggi = 0;
+        int numeroTotChat = 0;
 
-        List<ChatItem> chatList= db.getChatList();
+        List<ChatItem> chatList = db.getChatList();
 
-        NotificationManager notificationManager= (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-        CharSequence contentTitle=getString(R.string.app_name);
+        CharSequence contentTitle = getString(R.string.app_name);
 
-        CharSequence contentText="";
+        CharSequence contentText = "";
 
         Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
-        NotificationCompat.InboxStyle inbox=new NotificationCompat.InboxStyle ();
+        NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle ();
 
-        for(int i=0;i<chatList.size();i++){
-            int newMessages=sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
-            if(newMessages>0){
-                inbox.addLine(chatList.get(i).getRecipientName()+": "+chatList.get(i).getLastMessage());
-                numeroTotMessaggi+=newMessages;
+        for(int i = 0; i < chatList.size(); i++){
+        
+            int newMessages = sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
+            if(newMessages > 0){
+                inbox.addLine(chatList.get(i).getRecipientName() 
+                            + ": " 
+                            + chatList.get(i).getLastMessage());
+                            
+                numeroTotMessaggi += newMessages;
                 numeroTotChat++;
             }
         }
 
         Intent resultIntent;
-        if(numeroTotChat<2){
-            resultIntent=new Intent(this,ChatActivity.class);
-            resultIntent.putExtra(SQLiteHandler.KEY_USER_ID,idChat);
+        if(numeroTotChat < 2){
+            resultIntent = new Intent(this, ChatActivity.class);
+            resultIntent.putExtra(SQLiteHandler.KEY_USER_ID, idChat);
         }else{
-            resultIntent=new Intent(this, MainActivity.class);
+            resultIntent = new Intent(this, MainActivity.class);
         }
 
-        PendingIntent resultPendingIntent = PendingIntent.getActivity(this, 0,
-                resultIntent, PendingIntent.FLAG_ONE_SHOT);
+        PendingIntent resultPendingIntent = PendingIntent.getActivity(this,
+                                                                    0,
+                                                                    resultIntent,
+                                                                    PendingIntent.FLAG_ONE_SHOT);
 
-        if(numeroTotChat<2){
-            if(numeroTotMessaggi<2)
-                contentText=message;
+        if(numeroTotChat < 2){
+            if(numeroTotMessaggi < 2)
+                contentText = message;
             else
-                inbox.setSummaryText(numeroTotMessaggi+" "+getString(R.string.messages));
+                inbox.setSummaryText(numeroTotMessaggi 
+                                    + " "
+                                    + getString(R.string.messages));
         }else
-            inbox.setSummaryText(numeroTotMessaggi+" "+getString(R.string.messages_in)+" "+numeroTotChat+" "+getString(R.string.chats));
+            inbox.setSummaryText(numeroTotMessaggi 
+                                + " " 
+                                + getString(R.string.messages_in) 
+                                + " " 
+                                + numeroTotChat 
+                                + " " 
+                                + getString(R.string.chats));
 
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
@@ -198,9 +229,9 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
 
         if(numeroTotChat<2){
-            for(int i=0;i<chatList.size();i++){
-                if(idChat==chatList.get(i).getIdRecipient()){
-                    Bitmap bitmap=Utility.getBitmap(chatList.get(i).getThumbnail());
+            for(int i = 0; i < chatList.size(); i++){
+                if(idChat == chatList.get(i).getIdRecipient()){
+                    Bitmap bitmap = Utility.getBitmap(chatList.get(i).getThumbnail());
                     mBuilder.setLargeIcon(bitmap);
                 }
             }
