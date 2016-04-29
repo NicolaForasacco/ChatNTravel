@@ -26,10 +26,10 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapter.MyViewHolder> {
 
-    public List<MessageItem> data = Collections.emptyList();
-    private LayoutInflater inflater;
-    private Context context;
-    private OnItemClickListener mOnItemCLickListener;
+    public List<MessageItem>        data = Collections.emptyList();
+    private LayoutInflater          inflater;
+    private Context                 context;
+    private OnItemClickListener     mOnItemCLickListener;
 
     public interface OnItemClickListener {
         public void onItemClick(View view, int position);
@@ -37,9 +37,9 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     }
 
     public MessagesListAdapter(Context context, List<MessageItem> data) {
-        this.context = context;
-        inflater = LayoutInflater.from(context);
-        this.data = data;
+        this.context    =   context;
+        inflater        =   LayoutInflater.from(context);
+        this.data       =   data;
     }
 
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
@@ -52,28 +52,26 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     }
 
     public void setSended(int idMessage){
-
         for(int i = 0; i < data.size(); i++)
-            if(data.get(i).getIdMessage()==idMessage)
+            if(data.get(i).getIdMessage() == idMessage)
                 data.get(i).setSended(true);
     }
 
     public int insert(MessageItem m){
-
         if(data.size() == 0){
             data = new ArrayList<MessageItem>();
             data.add(m);
-        }else {
+        }else
             data.add(m);
 
-        }
-        return data.size()-1;
+        return data.size() - 1;
     }
 
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
         View view;
+
         if(viewType == 0)    // se il messaggio è inviato dall'utente stesso
             view = inflater.inflate(R.layout.message_sent_row, parent, false);
         else
@@ -98,30 +96,26 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
 
     @Override
     public int getItemViewType(int position) {
-        if(data.get(position).getIdSender()==data.get(position).getIdChat())
+        if(data.get(position).getIdSender() == data.get(position).getIdChat())
             return 1;
-       else
+        else
            return 0;
     }
 
     public View getView(int position, View convertView, ViewGroup parent) {
-
-
-
         MyViewHolder holder;
-        if(convertView==null){
+        if(convertView == null){
 
-            convertView = LayoutInflater.from(context).inflate(R.layout.message_sent_row,null);
-            holder = new MyViewHolder(convertView);
-            holder.messageText = (TextView)convertView.findViewById(R.id.textView_messageText);
-            holder.messageTime = (TextView)convertView.findViewById(R.id.textView_messageTime);
-            holder.messageState = (TextView)convertView.findViewById(R.id.messageState);
+            convertView         =   LayoutInflater.from(context).inflate(R.layout.message_sent_row, null);
+            holder              =   new MyViewHolder(convertView);
+            holder.messageText  =   (TextView)convertView.findViewById(R.id.textView_messageText);
+            holder.messageTime  =   (TextView)convertView.findViewById(R.id.textView_messageTime);
+            holder.messageState =   (TextView)convertView.findViewById(R.id.messageState);
             convertView.setTag("holder");
         }
         else
-        {
             holder = (MyViewHolder) convertView.getTag();
-        }
+
         return holder.itemView;
     }
 
@@ -133,9 +127,9 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
 
     class MyViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener,View.OnLongClickListener {
 
-        TextView messageText;
-        TextView messageTime;
-        TextView messageState;
+        TextView    messageText,
+                    messageTime,
+                    messageState;
 
         public MyViewHolder(View itemView) {
             super(itemView);
@@ -143,9 +137,9 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
 
-            messageText = (TextView)itemView.findViewById(R.id.textView_messageText);
-            messageTime = (TextView)itemView.findViewById(R.id.textView_messageTime);
-            messageState = (TextView)itemView.findViewById(R.id.messageState);
+            messageText     =   (TextView)itemView.findViewById(R.id.textView_messageText);
+            messageTime     =   (TextView)itemView.findViewById(R.id.textView_messageTime);
+            messageState    =   (TextView)itemView.findViewById(R.id.messageState);
         }
 
         @Override

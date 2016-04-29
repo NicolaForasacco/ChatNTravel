@@ -47,31 +47,30 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 public class MyGcmPushReceiver extends GcmListenerService {
 
     private static final String TAG = MyGcmPushReceiver.class.getSimpleName();
-    private SQLiteHandler db;
-    private SessionManager sessionManager;
-
+    private SQLiteHandler   db;
+    private SessionManager  sessionManager;
 
     @Override
     public void onMessageReceived(String from, Bundle bundle) {
-        String title = bundle.getString("title");
-        String data = bundle.getString("data");
-        String message = "";
-        String sendedAt = "";
-        int idSender = -1;
+        String title        =   bundle.getString("title");
+        String data         =   bundle.getString("data");
+        String message      =   "";
+        String sendedAt     =   "";
+        int idSender        =   -1;
 
 
         try {
-            JSONObject obj = new JSONObject(data);
-            message = obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
-            idSender = obj.getInt(SQLiteHandler.KEY_SENDER);
-            sendedAt = obj.getString(SQLiteHandler.KEY_SENDED_AT);
+            JSONObject obj  =   new JSONObject(data);
+            message         =   obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
+            idSender        =   obj.getInt(SQLiteHandler.KEY_SENDER);
+            sendedAt        =   obj.getString(SQLiteHandler.KEY_SENDED_AT);
 
         } catch (JSONException e) {
             e.printStackTrace();
         }
 
-        db = new SQLiteHandler(getApplicationContext());
-        sessionManager = new SessionManager(getApplicationContext());
+        db              =   new SQLiteHandler(getApplicationContext());
+        sessionManager  =   new SessionManager(getApplicationContext());
 
         if(db.isUserExists(idSender) && db.isChatExists(idSender)){
         
@@ -82,15 +81,12 @@ public class MyGcmPushReceiver extends GcmListenerService {
                              
             sessionManager.addNotification(idSender);
 
-            showNotification(message, 
-                            idSender);
-                             
+            showNotification(message, idSender);
             sendMessageIntent();
-
         }else{
             getUserDetails(idSender,
-                        message,
-                        sendedAt);
+                            message,
+                            sendedAt);
         }
     }
 
@@ -107,20 +103,18 @@ public class MyGcmPushReceiver extends GcmListenerService {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
-                        JSONObject details=jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
 
-                        UserItem user = new UserItem();
-                        user.setIdUser(idUser);
-                        user.setName(jObj.getString(SQLiteHandler.KEY_NAME));
-                        
-                        user.setIdDetails(details.getInt(SQLiteHandler.KEY_ID_DETAILS));
-                        user.setDescription(details.getString(SQLiteHandler.KEY_DESCRIPTION));
-                        user.setJob(details.getString(SQLiteHandler.KEY_JOB));
-                        user.setVisited(details.getString(SQLiteHandler.KEY_VISITED));
-                        user.setThumbnail(details.getString(SQLiteHandler.KEY_THUMBNAIL));
-                        user.setBirthYear((details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
-                        user.setCountry(details.getString(SQLiteHandler.KEY_COUNTRY));
-
+                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
+                        UserItem user       =   new UserItem(idUser,
+                                                            details.getInt(SQLiteHandler.KEY_ID_DETAILS),
+                                                            jObj.getString(SQLiteHandler.KEY_NAME),
+                                                            details.getString(SQLiteHandler.KEY_COUNTRY),
+                                                            details.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                            details.getString(SQLiteHandler.KEY_JOB),
+                                                            details.getString(SQLiteHandler.KEY_VISITED),
+                                                            null,
+                                                            details.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                            (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
                         db.insertMessage(idUser,
                                         user,
                                         message,
@@ -130,12 +124,14 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
                         showNotification(message,
                                         idUser);
-                                        
                         sendMessageIntent();
 
                     } else {
                         String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
+                        Toast.makeText(getApplicationContext(),
+                                        errorMsg,
+                                        Toast.LENGTH_LONG
+                                        ).show();
                     }
                 } catch (JSONException e) {}
             }
@@ -148,8 +144,8 @@ public class MyGcmPushReceiver extends GcmListenerService {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
-                params.put("tag", tag_string_req);
-                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(idUser));
+                params.put("tag",                       tag_string_req);
+                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(idUser));
                 return params;
             }
         };
@@ -161,31 +157,25 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
     private void showNotification(String message, int idChat){
 
-        int numeroTotMessaggi = 0;
-        int numeroTotChat = 0;
-
-        List<ChatItem> chatList = db.getChatList();
-
-        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
-        CharSequence contentTitle = getString(R.string.app_name);
-
-        CharSequence contentText = "";
-
-        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-
-        NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle ();
+        int numeroTotMessaggi                       =   0;
+        int numeroTotChat                           =   0;
+        List<ChatItem> chatList                     =   db.getChatList();
+        NotificationManager notificationManager     =   (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        CharSequence contentTitle                   =   getString(R.string.app_name);
+        CharSequence contentText                    =   "";
+        Uri sound                                   =   RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        NotificationCompat.InboxStyle inbox         =   new NotificationCompat.InboxStyle ();
 
         for(int i = 0; i < chatList.size(); i++){
         
             int newMessages = sessionManager.getNotificationNumber(chatList.get(i).getIdRecipient());
             if(newMessages > 0){
                 inbox.addLine(chatList.get(i).getRecipientName() 
-                            + ": " 
-                            + chatList.get(i).getLastMessage());
+                                + ": "
+                                + chatList.get(i).getLastMessage());
                             
                 numeroTotMessaggi += newMessages;
-                numeroTotChat++;
+                numeroTotChat ++;
             }
         }
 
@@ -198,37 +188,33 @@ public class MyGcmPushReceiver extends GcmListenerService {
         }
 
         PendingIntent resultPendingIntent = PendingIntent.getActivity(this,
-                                                                    0,
-                                                                    resultIntent,
-                                                                    PendingIntent.FLAG_ONE_SHOT);
-
+                                                                        0,
+                                                                        resultIntent,
+                                                                        PendingIntent.FLAG_ONE_SHOT);
         if(numeroTotChat < 2){
             if(numeroTotMessaggi < 2)
                 contentText = message;
             else
                 inbox.setSummaryText(numeroTotMessaggi 
-                                    + " "
-                                    + getString(R.string.messages));
+                                        + " "
+                                        + getString(R.string.messages));
         }else
             inbox.setSummaryText(numeroTotMessaggi 
-                                + " " 
-                                + getString(R.string.messages_in) 
-                                + " " 
-                                + numeroTotChat 
-                                + " " 
-                                + getString(R.string.chats));
-
+                                    + " "
+                                    + getString(R.string.messages_in)
+                                    + " "
+                                    + numeroTotChat
+                                    + " "
+                                    + getString(R.string.chats));
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
-                .setSmallIcon(R.drawable.hoc)
-                .setContentTitle(contentTitle)
-                .setContentText(contentText)
-                .setContentIntent(resultPendingIntent)
-                .setSound(sound)
-                .setStyle(inbox);
-
-
-        if(numeroTotChat<2){
+                                                .setSmallIcon(R.drawable.hoc)
+                                                .setContentTitle(contentTitle)
+                                                .setContentText(contentText)
+                                                .setContentIntent(resultPendingIntent)
+                                                .setSound(sound)
+                                                .setStyle(inbox);
+        if(numeroTotChat < 2){
             for(int i = 0; i < chatList.size(); i++){
                 if(idChat == chatList.get(i).getIdRecipient()){
                     Bitmap bitmap = Utility.getBitmap(chatList.get(i).getThumbnail());
@@ -236,7 +222,6 @@ public class MyGcmPushReceiver extends GcmListenerService {
                 }
             }
         }
-
         notificationManager.notify(1, mBuilder.build());
     }
 

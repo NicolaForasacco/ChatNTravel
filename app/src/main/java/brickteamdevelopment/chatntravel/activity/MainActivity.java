@@ -56,17 +56,19 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class MainActivity extends AppCompatActivity implements ChatListAdapter.OnItemClickListener,ProfilesListAdapter.OnItemClickListener {
 
-    private SQLiteHandler db;
-    private SessionManager pref;
-    private android.support.v7.widget.Toolbar toolbar;
-    private RecyclerView chatList;
-    private ChatListAdapter chatListAdapter;
-    private FloatingActionButton fabBtn;
-    private Boolean isUserSearching =false;
-    private LinearLayout progress;
-    private RecyclerView profileList;
-    private ProfilesListAdapter profileListAdapter;
-    private RelativeLayout lytSearch;
+    private SQLiteHandler                       db;
+    private SessionManager                      pref;
+    private android.support.v7.widget.Toolbar   toolbar;
+    private ChatListAdapter                     chatListAdapter;
+    private ProfilesListAdapter                 profileListAdapter;
+    private FloatingActionButton                fabBtn;
+    private Boolean                             isUserSearching = false;
+    private LinearLayout                        progress;
+    private RelativeLayout                      lytSearch;
+    private EditText                            edtSearch;
+
+    private RecyclerView                        chatList,
+                                                profileList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,25 +87,22 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 registerGCM();
             componentInit();
         }
-
-
     }
 
     private void componentInit(){
 
-        toolbar = (Toolbar)findViewById(R.id.toolbar);
+        toolbar     =   (Toolbar)findViewById(R.id.toolbar);
+        progress    =   (LinearLayout)findViewById(R.id.progress);
+        lytSearch   =   (RelativeLayout)findViewById(R.id.search_layout);
+        fabBtn      =   (FloatingActionButton)findViewById(R.id.fabBtn);
+
         setSupportActionBar(toolbar);
         toolbar.setTitle(R.string.app_name);
-
-        progress = (LinearLayout)findViewById(R.id.progress);
-        lytSearch = (RelativeLayout)findViewById(R.id.search_layout);
-        fabBtn = (FloatingActionButton)findViewById(R.id.fabBtn);
 
         //fab per mostrare la barra di ricerca
         fabBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
                 showSearchElements();
             }
         });
@@ -124,12 +123,15 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         fabBtn.setVisibility(View.INVISIBLE);
         lytSearch.setVisibility(View.VISIBLE);
 
-        showProfileList();
+        this.showProfileList();
 
-        final EditText edtSearch = (EditText)findViewById(R.id.edt_search);
+        edtSearch = (EditText)findViewById(R.id.edt_search);
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s,
+                                          int start,
+                                          int count,
+                                          int after) {}
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -175,9 +177,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showChatList(){
 
-        chatList = (RecyclerView)findViewById(R.id.chat_list);
-
-        chatListAdapter = new ChatListAdapter(getApplicationContext(), db.getChatList(), R.layout.user_row_layout);
+        chatList            =   (RecyclerView)findViewById(R.id.chat_list);
+        chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
+                                                    db.getChatList(),
+                                                    R.layout.user_row_layout);
         chatListAdapter.setOnItemCLickListener(this);
 
         chatList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
@@ -190,9 +193,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showProfileList(){
 
-        profileList = (RecyclerView)findViewById(R.id.chat_list);
-
-        profileListAdapter = new ProfilesListAdapter(getApplicationContext(), Collections.EMPTY_LIST, R.layout.user_row_layout);
+        profileList         =   (RecyclerView)findViewById(R.id.chat_list);
+        profileListAdapter  =   new ProfilesListAdapter(getApplicationContext(),
+                                                        Collections.EMPTY_LIST,
+                                                        R.layout.user_row_layout);
         profileListAdapter.setOnItemCLickListener(this);
 
         profileList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
@@ -210,11 +214,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 AppConfig.URL_SEARCH, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
-                int lastResultNumber=profileListAdapter.data.size();
+                int lastResultNumber = profileListAdapter.data.size();
 
                 try {
-                    JSONObject jObj = new JSONObject(response);
-                    boolean error = jObj.getBoolean("error");
+                    JSONObject jObj =   new JSONObject(response);
+                    boolean error   =   jObj.getBoolean("error");
+
                     profileListAdapter.data.clear();
                     profileListAdapter.notifyDataSetChanged();
 
@@ -223,14 +228,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                         JSONArray users = jObj.getJSONArray("users");
                         for(int i = 0; i < users.length(); i++) {
 
-                            JSONObject user = users.getJSONObject(i);
-
-                            UserItem u = new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
-                                                      user.getString(SQLiteHandler.KEY_NAME),
-                                                      user.getString(SQLiteHandler.KEY_COUNTRY),
-                                                      user.getString(SQLiteHandler.KEY_THUMBNAIL)
-                                                      );
-
+                            JSONObject user =   users.getJSONObject(i);
+                            UserItem u      =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
+                                                                user.getString(SQLiteHandler.KEY_NAME),
+                                                                user.getString(SQLiteHandler.KEY_COUNTRY),
+                                                                user.getString(SQLiteHandler.KEY_THUMBNAIL)
+                                                                );
                             profileListAdapter.insert(u);
                         }
 
@@ -239,12 +242,12 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                         profileList.setVisibility(View.VISIBLE);
 
                         if(profileListAdapter.data.size() < 1)
-                            ToastManager.handleToast(getApplicationContext(),"No matching result");
+                            ToastManager.handleToast(getApplicationContext(), "No matching result");
 
                     } else {
                         progress.setVisibility(View.GONE);
-                        if(lastResultNumber>0)
-                            ToastManager.handleToast(getApplicationContext(),jObj.getString("error_msg"));
+                        if(lastResultNumber > 0)
+                            ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
                     }
                 } catch (JSONException e) {}
             }
@@ -254,20 +257,22 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                 progress.setVisibility(View.GONE);
                 profileList.setVisibility(View.VISIBLE);
-                ToastManager.handleVolleyToast(getApplicationContext(),error);
+                ToastManager.handleVolleyToast(getApplicationContext(), error);
             }
         }) {
             @Override
             protected Map<String, String> getParams() {
 
                 Map<String, String> params = new HashMap<String, String>();
-                params.put(AppConfig.TAG, AppConfig.SEARCH_TAG);
-                params.put("strToSearch", strToSearch);
-                params.put(SQLiteHandler.KEY_USER_ID,String.valueOf(pref.loggedUser()));
+                params.put(AppConfig.TAG,               AppConfig.SEARCH_TAG);
+                params.put("strToSearch",               strToSearch);
+                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(pref.loggedUser()));
                 return params;
             }
         };
-        AppController.getInstance().addToRequestQueue(strReq, AppConfig.SEARCH_TAG, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq,
+                                                        AppConfig.SEARCH_TAG,
+                                                        getApplicationContext());
     }
 
     @Override
@@ -315,32 +320,27 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         if( ! isUserSearching){
 
             intent = new Intent(getApplicationContext(), ChatActivity.class);
-            intent.putExtra(AppConfig.IS_NEW_CHAT, false);
-            intent.putExtra(SQLiteHandler.KEY_USER_ID, chatListAdapter.data.get(position).getIdRecipient());
+            intent.putExtra(AppConfig.IS_NEW_CHAT,      false);
+            intent.putExtra(SQLiteHandler.KEY_USER_ID,  chatListAdapter.data.get(position).getIdRecipient());
             startActivity(intent);
-            Utility.startActivityTransition(MainActivity.this,true);
+            Utility.startActivityTransition(MainActivity.this, true);
 
         }else {
 
             intent = new Intent(getApplicationContext(), ProfileActivity.class);
-            intent.putExtra(SQLiteHandler.KEY_USER_ID, profileListAdapter.data.get(position).getIdUser());
+            intent.putExtra(SQLiteHandler.KEY_USER_ID,  profileListAdapter.data.get(position).getIdUser());
             intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.NEW_CONTACT);
 
             ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
                     // the context of the activity
                     MainActivity.this,
-
-                    // For each shared element, add to this method a new Pair item,
-                    // which contains the reference of the view we are transitioning *from*,
-                    // and the value of the transitionName attribute
-                    new Pair<View, String>( view.findViewById(R.id.title),
-                            "transition_name"),
-                    new Pair<View, String>( view.findViewById(R.id.subtitle),
-                            "transition_country"),
-                    new Pair<View, String>(view.findViewById(R.id.img),
-                            "transition_image")
+                    new Pair<View, String>(view.findViewById(R.id.title),       "transition_name"),
+                    new Pair<View, String>(view.findViewById(R.id.subtitle),    "transition_country"),
+                    new Pair<View, String>(view.findViewById(R.id.img),         "transition_image")
             );
-            ActivityCompat.startActivity(MainActivity.this, intent, options.toBundle());
+            ActivityCompat.startActivity(MainActivity.this,
+                                            intent,
+                                            options.toBundle());
         }
     }
 
@@ -353,8 +353,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         Utility.cancelNotification(getApplicationContext());
 
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-                mBroadcastReceiver, new IntentFilter("message"));
+        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter("message"));
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter(AppConfig.NO_INTERNET_CONNECTION));
 
         if( ! isUserSearching)
@@ -384,8 +383,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                 snackbar.setActionTextColor(Color.RED);
 
-                View sbView = snackbar.getView();
-                TextView textView = (TextView) sbView.findViewById(android.support.design.R.id.snackbar_text);
+                View sbView         =   snackbar.getView();
+                TextView textView   =   (TextView)sbView.findViewById(android.support.design.R.id.snackbar_text);
                 textView.setTextColor(Color.WHITE);
                 snackbar.show();
             }else{
@@ -410,17 +409,23 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
     private boolean checkPlayServices() {
 
-        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
-        int resultCode = apiAvailability.isGooglePlayServicesAvailable(this);
+        GoogleApiAvailability apiAvailability   =   GoogleApiAvailability.getInstance();
+        int resultCode                          =   apiAvailability.isGooglePlayServicesAvailable(this);
 
         if (resultCode != ConnectionResult.SUCCESS) {
 
             if (apiAvailability.isUserResolvableError(resultCode)) {
 
-                apiAvailability.getErrorDialog(this, resultCode, 9000).show();
+                apiAvailability.getErrorDialog(this,
+                                                resultCode,
+                                                9000
+                                                ).show();
             }else {
 
-                Toast.makeText(getApplicationContext(), "This device is not supported. Google Play Services not installed!", Toast.LENGTH_LONG).show();
+                Toast.makeText(getApplicationContext(),
+                                "This device is not supported. Google Play Services not installed!",
+                                Toast.LENGTH_LONG
+                                ).show();
                 finish();
             }
             return false;

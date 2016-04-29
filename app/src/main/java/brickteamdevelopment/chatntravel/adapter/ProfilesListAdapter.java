@@ -19,21 +19,21 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapter.MyViewHolder> {
 
-    public List<UserItem> data = Collections.emptyList();
-    private LayoutInflater inflater;
-    private Context context;
-    private int layout_resource;
-    private OnItemClickListener mOnItemCLickListener;
-
+    public List<UserItem>           data = Collections.emptyList();
+    private LayoutInflater          inflater;
+    private Context                 context;
+    private int                     layout_resource;
+    private OnItemClickListener     mOnItemCLickListener;
 
     public ProfilesListAdapter(Context context, List<UserItem> data,int layout_resource) {
-        this.context = context;
-        inflater = LayoutInflater.from(context);
-        this.data = data;
-        this.layout_resource=layout_resource;
+        this.context            =   context;
+        inflater                =   LayoutInflater.from(context);
+        this.data               =   data;
+        this.layout_resource    =   layout_resource;
     }
+
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
-        mOnItemCLickListener=onItemClickListener;
+        mOnItemCLickListener = onItemClickListener;
     }
 
     public void delete(int position) {
@@ -43,28 +43,25 @@ public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapte
 
     public interface OnItemClickListener {
         public void onItemClick(View view, int position);
-        public void onLongItemClick(View view,int position);
+        public void onLongItemClick(View view, int position);
     }
 
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
-        View view=null;
-        MyViewHolder holder=null;
-
-        view = inflater.inflate(layout_resource,parent,false);
-        holder = new MyViewHolder(view);
-
-
+        View view           =   inflater.inflate(layout_resource,
+                                                    parent,
+                                                    false);
+        MyViewHolder holder =   new MyViewHolder(view);
         return holder;
     }
+
     public void insert(UserItem u){
-        if(data.size()==0){
-            data=new ArrayList<UserItem>();
+        if(data.size() == 0){
+            data = new ArrayList<UserItem>();
             data.add(u);
-        }else {
+        }else
             data.add(u);
-        }
 
     }
 
@@ -74,38 +71,36 @@ public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapte
         holder.contactName.setText(current.getName());
         holder.country.setText(current.getCountry());
 
-        if(current.thumbnailIsNotNull()){
+        if(current.thumbnailIsNotNull())
             holder.contactImage.setImageBitmap(Utility.getBitmap(current.getThumbnail()));
-        }else {
+        else
             holder.contactImage.setImageResource(R.drawable.hoc);
-        }
     }
-
 
     @Override
     public int getItemCount() {
         return data.size();
     }
 
-
     class MyViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener,View.OnLongClickListener{
 
-        TextView contactName;
-        TextView country;
-        ImageView contactImage;
+        ImageView   contactImage;
+        TextView    contactName,
+                    country;
 
         public MyViewHolder(View itemView) {
             super(itemView);
 
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
-            contactName=(TextView)itemView.findViewById(R.id.title);
-            country=(TextView)itemView.findViewById(R.id.subtitle);
-            contactImage=(ImageView)itemView.findViewById(R.id.img);
+
+            contactName     =   (TextView)itemView.findViewById(R.id.title);
+            country         =   (TextView)itemView.findViewById(R.id.subtitle);
+            contactImage    =   (ImageView)itemView.findViewById(R.id.img);
         }
         @Override
         public void onClick(View v) {
-            if(mOnItemCLickListener!=null) {
+            if(mOnItemCLickListener != null) {
                 mOnItemCLickListener.onItemClick(v,getPosition());
             }
         }

@@ -7,10 +7,9 @@ public class SessionManager {
 
     private static String TAG = SessionManager.class.getSimpleName();
 
-    SharedPreferences pref;
-
-    SharedPreferences.Editor editor;
-    Context _context;
+    SharedPreferences           pref;
+    SharedPreferences.Editor    editor;
+    Context                     _context;
 
     int PRIVATE_MODE = 0;
 
@@ -28,12 +27,12 @@ public class SessionManager {
 
         editor.putBoolean(KEY_IS_LOGGEDIN, isLoggedIn);
         editor.putInt(KEY_USER_ID, uid);
-        
         editor.commit();
         return;
     }
 
     public void logout() {
+
         editor.putBoolean(KEY_IS_LOGGEDIN, false);
         editor.putInt(KEY_USER_ID, -1);
         editor.commit();
