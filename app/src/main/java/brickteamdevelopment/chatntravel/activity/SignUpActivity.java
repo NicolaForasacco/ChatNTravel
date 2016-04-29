@@ -31,18 +31,18 @@ import brickteamdevelopment.chatntravel.helper.ToastManager;
 
 public class SignUpActivity extends AppCompatActivity {
 
-    ProgressDialogManager dialog;
-    private SQLiteHandler db;
-    private SessionManager session;
+    ProgressDialogManager   dialog;
+    private SQLiteHandler   db;
+    private SessionManager  session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.signup_layout);
 
-        dialog=new ProgressDialogManager(SignUpActivity.this);
-        db=new SQLiteHandler(getApplicationContext());
-        session=new SessionManager(getApplicationContext());
+        dialog  =   new ProgressDialogManager(SignUpActivity.this);
+        db      =   new SQLiteHandler(getApplicationContext());
+        session =   new SessionManager(getApplicationContext());
 
         ((Button)findViewById(R.id.login)).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -55,11 +55,12 @@ public class SignUpActivity extends AppCompatActivity {
         findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String password = ((EditText)findViewById(R.id.pwd)).getText().toString();
-                String repeatPassword = ((EditText)findViewById(R.id.r_pwd)).getText().toString();
-                String email = ((EditText)findViewById(R.id.email)).getText().toString();
+                String password         =   ((EditText)findViewById(R.id.pwd)).getText().toString();
+                String repeatPassword   =   ((EditText)findViewById(R.id.r_pwd)).getText().toString();
+                String email            =   ((EditText)findViewById(R.id.email)).getText().toString();
 
-                if (password.compareTo(repeatPassword) == 0 && isValidEmail(email)) {  
+                if (password.compareTo(repeatPassword) == 0
+                        && isValidEmail(email)) {
                     
                     // se le password immesse sono uguali e la mail ha un formato valido..
                     signUp(email, password);
@@ -78,7 +79,7 @@ public class SignUpActivity extends AppCompatActivity {
      */
     public void signUp(final String email,final String pwd){
 
-        final String name = email.substring(0,email.indexOf("@"));    // Come nome inizialmente viene messo la parte della mail che identifica il nome utente
+        final String name = email.substring(0, email.indexOf("@"));    // Come nome inizialmente viene messo la parte della mail che identifica il nome utente
 
         dialog.setMessage("Signing up");
         dialog.show();
@@ -89,26 +90,29 @@ public class SignUpActivity extends AppCompatActivity {
             public void onResponse(String response) {
                 dialog.hide();
                 try {
-                    JSONObject jObj = new JSONObject(response);
-                    boolean error = jObj.getBoolean("error");
+                    JSONObject jObj =   new JSONObject(response);
+                    boolean error   =   jObj.getBoolean("error");
                     if (!error) {
                         
-                        JSONObject user = jObj.getJSONObject("user");
-
-                        int id = user.getInt(SQLiteHandler.KEY_USER_ID);
-                        String email = user.getString(SQLiteHandler.KEY_EMAIL);
+                        JSONObject user =   jObj.getJSONObject("user");
+                        int id          =   user.getInt(SQLiteHandler.KEY_USER_ID);
+                        String email    =   user.getString(SQLiteHandler.KEY_EMAIL);
                         
                         //viene impostato nelle sharedpreferences l'id dell'utente
                         session.setLogin(id, true);
                         
                         //viene aggiunto l'utente al db
-                        db.addUser(id, name, email);
+                        db.addUser(id,
+                                    name,
+                                    email);
 
                         startActivity(new Intent(SignUpActivity.this, EditProfileActivity.class));
                         finish();
                     } else {
-                        String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText(getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
+                        Toast.makeText(getApplicationContext(),
+                                        jObj.getString("error_msg"),
+                                        Toast.LENGTH_LONG
+                                        ).show();
                     }
                 } catch (JSONException e) {}
             }
@@ -123,13 +127,15 @@ public class SignUpActivity extends AppCompatActivity {
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
 
-                params.put(AppConfig.TAG, AppConfig.SIGNUP_TAG);
+                params.put(AppConfig.TAG,           AppConfig.SIGNUP_TAG);
                 params.put(SQLiteHandler.KEY_EMAIL, email);
-                params.put("pwd", pwd);
-                params.put(SQLiteHandler.KEY_NAME, name);
+                params.put("pwd",                   pwd);
+                params.put(SQLiteHandler.KEY_NAME,  name);
                 return params;
             }
         };
-        AppController.getInstance().addToRequestQueue(strReq, AppConfig.SIGNUP_TAG, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq,
+                                                        AppConfig.SIGNUP_TAG,
+                                                        getApplicationContext());
     }
 }

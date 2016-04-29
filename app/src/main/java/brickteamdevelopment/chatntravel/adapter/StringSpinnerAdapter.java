@@ -12,24 +12,17 @@ import java.util.List;
 
 import brickteamdevelopment.chatntravel.R;
 
-/**
- * Created by Strike on 01/04/2016.
- */
 public class StringSpinnerAdapter extends BaseAdapter {
-    private final Context context;
-    private final LayoutInflater inflater;
-    public List<String> mItems = new ArrayList<>();
+
+    private final Context           context;
+    private final LayoutInflater    inflater;
+    public List<String>             mItems = new ArrayList<>();
 
     public StringSpinnerAdapter(Context context){
-        this.context=context;
-        inflater = LayoutInflater.from(context);
+        this.context    =   context;
+        inflater        =   LayoutInflater.from(context);
     }
-    public void clear() {
-        mItems.clear();
-    }
-    public void addItem(String yourObject) {
-        mItems.add(yourObject);
-    }
+
     public void addItems(List<String> yourObjectList) {
         mItems.addAll(yourObjectList);
     }
@@ -38,10 +31,12 @@ public class StringSpinnerAdapter extends BaseAdapter {
     public int getCount() {
         return mItems.size();
     }
+
     @Override
     public Object getItem(int position) {
         return mItems.get(position);
     }
+
     @Override
     public long getItemId(int position) {
         return position;
@@ -50,13 +45,14 @@ public class StringSpinnerAdapter extends BaseAdapter {
     @Override
     public View getDropDownView(int position, View view, ViewGroup parent) {
         if (view == null || !view.getTag().toString().equals("DROPDOWN")) {
-            view = inflater.inflate(R.layout.login_spinner_item_dropdown, parent, false);
+
+            view = inflater.inflate(R.layout.login_spinner_item_dropdown,
+                                    parent,
+                                    false);
             view.setTag("DROPDOWN");
-
-
         }
 
-        TextView textView = (TextView) view.findViewById(R.id.textView_nation_dropdown);
+        TextView textView = (TextView)view.findViewById(R.id.textView_nation_dropdown);
         textView.setText(getTitle(position));
 
         return view;
@@ -79,12 +75,9 @@ public class StringSpinnerAdapter extends BaseAdapter {
     }
 
     public int getElementPosition(String country){
-        for(int i=0;i<mItems.size();i++){
-            if(country.compareTo(mItems.get(i))==0){
+        for(int i = 0; i < mItems.size(); i++)
+            if(country.compareTo(mItems.get(i)) == 0)
                 return i;
-            }
-        }
         return 0;
     }
-
 }

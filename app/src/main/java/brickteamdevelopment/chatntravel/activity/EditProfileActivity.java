@@ -58,49 +58,58 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class EditProfileActivity extends AppCompatActivity {
 
-    private Toolbar toolbar;
+    private SQLiteHandler           db;
+    private SessionManager          session;
+    private UserItem                user;
+    private Toolbar                 toolbar;
+    private ImageView               imgView;
+    private ProgressDialogManager   dialog;
 
-    private SQLiteHandler db;
-    private SessionManager session;
-    private EditText edt_name;
-    private EditText edt_description;
-    private EditText edt_job;
-    private EditText edt_visited;
-    private Spinner spinner_nation;
-    private ImageView imgView;
-    private UserItem user;
+    private EditText                edt_name,
+                                    edt_description,
+                                    edt_job,
+                                    edt_visited;
 
-    private ProgressDialogManager dialog;
-    private Spinner spinner_year;
-    private StringSpinnerAdapter spinnerNationAdapter;
-    private StringSpinnerAdapter spinnerBirthAdapter;
+    private Spinner                 spinner_nation,
+                                    spinner_year;
+
+
+    private StringSpinnerAdapter    spinnerNationAdapter,
+                                    spinnerBirthAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.edit_profile_layout);
 
-        toolbar = (Toolbar) findViewById(R.id.toolbar);
+        db          =   new SQLiteHandler(getApplicationContext());
+        session     =   new SessionManager(getApplicationContext());
+        dialog      =   new ProgressDialogManager(EditProfileActivity.this);
+        int idUser  =   session.loggedUser();
+        user        =   db.getUserDetails(idUser);
+
+        toolbar     =   (Toolbar)findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
-
-        db=new SQLiteHandler(getApplicationContext());
-        session=new SessionManager(getApplicationContext());
-        dialog=new ProgressDialogManager(EditProfileActivity.this);
-
-        int idUser=session.loggedUser();
-        user=db.getUserDetails(idUser);
 
         componentInit();
     }
 
     public void componentInit(){
 
-        spinnerNationAdapter = new StringSpinnerAdapter(getApplicationContext());
-        spinnerNationAdapter.addItems(getNationsSpinnerData());
+        edt_name                =   (EditText)findViewById(R.id.name);
+        edt_description         =   (EditText)findViewById(R.id.description);
+        edt_job                 =   (EditText)findViewById(R.id.job);
+        edt_visited             =   (EditText)findViewById(R.id.visited);
+        imgView                 =   (ImageView)findViewById(R.id.image);
+        spinner_nation          =   (Spinner)findViewById(R.id.spinner_country);;
+        spinner_year            =   (Spinner)findViewById(R.id.spinner_birth);
 
-        spinner_nation = (Spinner)findViewById(R.id.spinner_country);
+        spinnerNationAdapter    =   new StringSpinnerAdapter(getApplicationContext());
+        spinnerBirthAdapter     =   new StringSpinnerAdapter(getApplicationContext());
+
+        spinnerNationAdapter.addItems(getNationsSpinnerData());
         spinner_nation.setAdapter(spinnerNationAdapter);
         spinner_nation.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -112,11 +121,7 @@ public class EditProfileActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-
-        spinnerBirthAdapter = new StringSpinnerAdapter(getApplicationContext());
         spinnerBirthAdapter.addItems(getYearSpinnerData());
-
-        spinner_year = (Spinner)findViewById(R.id.spinner_birth);
         spinner_year.setAdapter(spinnerBirthAdapter);
         spinner_year.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -127,13 +132,6 @@ public class EditProfileActivity extends AppCompatActivity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
-
-
-        edt_name = (EditText)findViewById(R.id.name);
-        edt_description = (EditText)findViewById(R.id.description);
-        edt_job = (EditText)findViewById(R.id.job);
-        edt_visited = (EditText)findViewById(R.id.visited);
-        imgView = (ImageView)findViewById(R.id.image);
 
         imgView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -147,19 +145,19 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private void showDetails(){
 
-        edt_name.setText( user.getName() );
-        edt_description.setText( user.getDescription() );
-        edt_job.setText( user.getJob() );
-        edt_visited.setText( user.getVisited() );
+        edt_name.setText(user.getName());
+        edt_description.setText(user.getDescription());
+        edt_job.setText(user.getJob());
+        edt_visited.setText(user.getVisited());
 
         if(user.countryIsNotNull())
-            spinner_nation.setSelection(spinnerNationAdapter.getElementPosition( user.getCountry() ));
+            spinner_nation.setSelection(spinnerNationAdapter.getElementPosition(user.getCountry()));
 
         if(user.birthYearIsValid())
-            spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf( user.getBirthYear() )));
+            spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf(user.getBirthYear())));
 
         if(user.imageIsNotNull())
-            imgView.setImageBitmap(Utility.getBitmap( user.getThumbnail() ));
+            imgView.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
     }
 
     private static int RESULT_LOAD_IMG = 1;
@@ -179,24 +177,15 @@ public class EditProfileActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         try {
-            // When an Image is picked
-            if (requestCode == RESULT_LOAD_IMG && resultCode == RESULT_OK
+            if (requestCode == RESULT_LOAD_IMG
+                    && resultCode == RESULT_OK
                     && null != data) {
-                // Get the Image from data
-
-                Uri selectedImage = data.getData();
-                String[] filePathColumn = { MediaStore.Images.Media.DATA };
-
-                Cursor cursor = getContentResolver().query( selectedImage, filePathColumn, null, null, null);
-                cursor.moveToFirst();
-
-                int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
-                String imgDecodableString = cursor.getString(columnIndex);
-                cursor.close();
-
-                Bitmap scaledBitmap = Utility.createScaledBitmap(getPath(selectedImage),getApplicationContext(),selectedImage);
 
 
+                Uri selectedImage   =   data.getData();
+                Bitmap scaledBitmap =   Utility.createScaledBitmap(getPath(selectedImage),
+                                                                    getApplicationContext(),
+                                                                    selectedImage);
 
                 user.setImage(Utility.getImageStringFromScaledBitmap(scaledBitmap));
                 user.setThumbnail(Utility.getThumbnailStringFromScaledBitmap(scaledBitmap));
@@ -247,22 +236,22 @@ public class EditProfileActivity extends AppCompatActivity {
                 try {
 
                     JSONObject jObj = new JSONObject(response);
-                    boolean error = jObj.getBoolean("error");
+                    boolean error   = jObj.getBoolean("error");
 
                     if (!error) {
 
-                        JSONObject details = jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
-
-                        user.setIdDetails( details.getInt( SQLiteHandler.KEY_ID_DETAILS));
-                        user.setDescription( details.getString( SQLiteHandler.KEY_DESCRIPTION));
-                        user.setJob( details.getString( SQLiteHandler.KEY_JOB));
-                        user.setVisited( details.getString( SQLiteHandler.KEY_VISITED));
-                        user.setBirthYear( details.getInt( SQLiteHandler.KEY_BYEAR));
-                        user.setCountry( details.getString( SQLiteHandler.KEY_COUNTRY));
-                        user.setThumbnail( details.getString( SQLiteHandler.KEY_THUMBNAIL));
-
+                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
+                        user                =   new UserItem(user.getIdUser(),
+                                                                details.getInt(SQLiteHandler.KEY_ID_DETAILS),
+                                                                user.getName(),
+                                                                details.getString(SQLiteHandler.KEY_COUNTRY),
+                                                                details.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                                details.getString(SQLiteHandler.KEY_JOB),
+                                                                details.getString(SQLiteHandler.KEY_VISITED),
+                                                                null,
+                                                                details.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                                (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
                         db.updateDetails(user);
-
                         finish();
                     } else {
                         String errorMsg = jObj.getString("error_msg");
@@ -280,17 +269,16 @@ public class EditProfileActivity extends AppCompatActivity {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
-                params.put(AppConfig.TAG, AppConfig.UPDATE_DETAILS_TAG);
-
-                params.put( SQLiteHandler.KEY_USER_ID, String.valueOf(user.getIdUser()));
-                params.put( SQLiteHandler.KEY_NAME, user.getName());
-                params.put( SQLiteHandler.KEY_IMAGE, user.getImage());
-                params.put( SQLiteHandler.KEY_THUMBNAIL, user.getThumbnail());
-                params.put( SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
-                params.put( SQLiteHandler.KEY_JOB, user.getJob());
-                params.put( SQLiteHandler.KEY_BYEAR, String.valueOf(user.getBirthYear()));
-                params.put( SQLiteHandler.KEY_VISITED, user.getVisited());
-                params.put( SQLiteHandler.KEY_COUNTRY, user.getCountry());
+                params.put(AppConfig.TAG,                   AppConfig.UPDATE_DETAILS_TAG);
+                params.put( SQLiteHandler.KEY_USER_ID,      String.valueOf(user.getIdUser()));
+                params.put( SQLiteHandler.KEY_NAME,         user.getName());
+                params.put( SQLiteHandler.KEY_IMAGE,        user.getImage());
+                params.put( SQLiteHandler.KEY_THUMBNAIL,    user.getThumbnail());
+                params.put( SQLiteHandler.KEY_DESCRIPTION,  user.getDescription());
+                params.put( SQLiteHandler.KEY_JOB,          user.getJob());
+                params.put( SQLiteHandler.KEY_BYEAR,        String.valueOf(user.getBirthYear()));
+                params.put( SQLiteHandler.KEY_VISITED,      user.getVisited());
+                params.put( SQLiteHandler.KEY_COUNTRY,      user.getCountry());
 
                 return params;
             }
@@ -311,7 +299,9 @@ public class EditProfileActivity extends AppCompatActivity {
             public void retry(VolleyError error) throws VolleyError {}
         });
 
-        AppController.getInstance().addToRequestQueue( strReq, AppConfig.UPDATE_DETAILS_TAG, getApplicationContext());
+        AppController.getInstance().addToRequestQueue(strReq,
+                                                        AppConfig.UPDATE_DETAILS_TAG,
+                                                        getApplicationContext());
     }
 
     @Override
@@ -352,8 +342,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private List<String> getYearSpinnerData(){
 
-        int year = Calendar.getInstance().get(Calendar.YEAR);
-        List<String> yearList = new ArrayList<String>();
+        int year                =   Calendar.getInstance().get(Calendar.YEAR);
+        List<String> yearList   =   new ArrayList<String>();
 
         for(int i = year; i > year - 100; i--)
             yearList.add(String.valueOf(i));
@@ -363,8 +353,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private List<String> getNationsSpinnerData() {
 
-        List<String> list = new ArrayList<>();
-        String[] countries = getResources().getStringArray(R.array.Country);
+        List<String> list   =   new ArrayList<>();
+        String[] countries  =   getResources().getStringArray(R.array.Country);
 
         for(int i = 0; i < countries.length; i++)
             list.add(countries[i]);

@@ -8,6 +8,17 @@ public class ChatItem {
     private String thumbnail;
     private String recipientName;
 
+    public ChatItem(){}
+
+    public ChatItem(int idRecipient, String lastMessage, String lastSendedAt, String thumbnail, String recipientName) {
+        this.idRecipient    =   idRecipient;
+        this.lastMessage    =   lastMessage;
+        this.lastSendedAt   =   lastSendedAt;
+        this.thumbnail      =   thumbnail;
+        this.recipientName  =   recipientName;
+    }
+
+
     //region Accessor methods
 
     //region Getters

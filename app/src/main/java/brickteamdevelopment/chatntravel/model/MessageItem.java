@@ -5,23 +5,21 @@ import java.util.Date;
 
 public class MessageItem {
 
+    private Boolean     sended;
+    private String      text,
+                        sendedAt;
 
+    private int         idMessage,
+                        idSender,
+                        idChat;
 
-
-    private int idMessage;
-    private String text;
-    private String sendedAt;
-    private int idSender;
-    private int idChat;
-    private Boolean sended;
-
-    public MessageItem(int idMessage,String text,String sendedAt,int idSender,int idChat,Boolean sended){
-        this.idMessage = idMessage;
-        this.text = text;
-        this.idSender = idSender;
-        this.sended = sended;
-        this.sendedAt = sendedAt;
-        this.idChat = idChat;
+    public MessageItem(int idMessage, String text, String sendedAt, int idSender, int idChat, Boolean sended){
+        this.idMessage  =   idMessage;
+        this.text       =   text;
+        this.idSender   =   idSender;
+        this.sended     =   sended;
+        this.sendedAt   =   sendedAt;
+        this.idChat     =   idChat;
     }
 
     //region Accessor methods

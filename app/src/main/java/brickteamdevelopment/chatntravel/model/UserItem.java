@@ -68,23 +68,23 @@ public class UserItem implements Parcelable {
 
     public UserItem(int idUser,int idDetails,String name,String country,String description,String job,String visited,String image,String thumbnail,int birthYear) {
 
-        this.idUser = idUser;
-        this.name =name;
-        this.country=country;
-        this.description=description;
-        this.job=job;
-        this.visited=visited;
-        this.birthYear=birthYear;
-        this.image=image;
-        this.thumbnail=thumbnail;
-        this.idDetails=idDetails;
+        this.idUser         =   idUser;
+        this.name           =   name;
+        this.country        =   country;
+        this.description    =   description;
+        this.job            =   job;
+        this.visited        =   visited;
+        this.birthYear      =   birthYear;
+        this.image          =   image;
+        this.thumbnail      =   thumbnail;
+        this.idDetails      =   idDetails;
     }
 
     public UserItem(int uid,String name,String country,String thumbnail){
-        this.idUser = uid;
-        this.name =name;
-        this.country=country;
-        this.thumbnail=thumbnail;
+        this.idUser     =   uid;
+        this.name       =   name;
+        this.country    =   country;
+        this.thumbnail  =   thumbnail;
     }
     public UserItem(){}
 
@@ -113,7 +113,10 @@ public class UserItem implements Parcelable {
     public int getIdDetails() { return idDetails; }
 
     public int getBirthYear(){ return birthYear; }
-    public int getYear(){ return (birthYear != 0)? Calendar.getInstance().get(Calendar.YEAR)-birthYear: 0; }
+
+    public int getYear(){
+        return (birthYear != 0) ? Calendar.getInstance().get(Calendar.YEAR) - birthYear : 0;
+    }
 
 
     //endregion
@@ -168,17 +171,17 @@ public class UserItem implements Parcelable {
     public Boolean imageIsNotNull(){ return isStringValid(image); }
 
     public Boolean birthYearIsValid(){
-        if(birthYear > 0)
-            return true;
-        else
-            return false;
+        return birthYear > 0;
     }
 
     //endregion
 
     private Boolean isStringValid(String string){
 
-        if(string != null && string.compareTo("") != 0 && string.compareTo("null") != 0)
+        if(string != null &&
+                string.compareTo("") != 0 &&
+                string.compareTo("null") != 0)
+
             return true;
         else
             return false;

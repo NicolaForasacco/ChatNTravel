@@ -21,19 +21,19 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyViewHolder> {
 
-    public List<ChatItem> data = Collections.emptyList();
-    private LayoutInflater inflater;
-    private Context context;
-    private int layout_resource;
-    private OnItemClickListener mOnItemCLickListener;
-    private SessionManager sessionManager;
+    public List<ChatItem>           data = Collections.emptyList();
+    private LayoutInflater          inflater;
+    private Context                 context;
+    private int                     layout_resource;
+    private OnItemClickListener     mOnItemCLickListener;
+    private SessionManager          sessionManager;
 
     public ChatListAdapter(Context context, List<ChatItem> data,int layout_resource) {
-        this.context = context;
-        inflater = LayoutInflater.from(context);
-        this.data = data;
-        this.layout_resource = layout_resource;
-        sessionManager = new SessionManager(context);
+        this.context            =   context;
+        inflater                =   LayoutInflater.from(context);
+        this.data               =   data;
+        this.layout_resource    =   layout_resource;
+        sessionManager          =   new SessionManager(context);
     }
 
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
@@ -53,8 +53,11 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
-        View view = inflater.inflate(layout_resource,parent,false);
-        MyViewHolder holder = new MyViewHolder(view);
+        View view           =   inflater.inflate(layout_resource,
+                                                    parent,
+                                                    false);
+
+        MyViewHolder holder =   new MyViewHolder(view);
         return holder;
     }
 
@@ -71,6 +74,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
     public void onBindViewHolder(MyViewHolder holder, int position) {
 
         ChatItem current = data.get(position);
+
         holder.contactName.setText(current.getRecipientName());
         holder.lastMessage.setText(current.getLastMessage());
         holder.timestap.setText(Utility.getTimeStamp(current.getLastSendedAt()));
@@ -98,11 +102,11 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
 
     class MyViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener,View.OnLongClickListener{
 
-        TextView contactName;
-        TextView lastMessage;
-        ImageView contactImage;
-        TextView count;
-        TextView timestap;
+        ImageView   contactImage;
+        TextView    contactName,
+                    lastMessage,
+                    count,
+                    timestap;
 
         public MyViewHolder(View itemView) {
             super(itemView);
@@ -110,11 +114,11 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
 
-            contactName = (TextView)itemView.findViewById(R.id.title);
-            lastMessage = (TextView)itemView.findViewById(R.id.subtitle);
-            contactImage = (ImageView)itemView.findViewById(R.id.img);
-            count = (TextView)itemView.findViewById(R.id.count);
-            timestap = (TextView)itemView.findViewById(R.id.timestamp);
+            contactName     =   (TextView)itemView.findViewById(R.id.title);
+            lastMessage     =   (TextView)itemView.findViewById(R.id.subtitle);
+            contactImage    =   (ImageView)itemView.findViewById(R.id.img);
+            count           =   (TextView)itemView.findViewById(R.id.count);
+            timestap        =   (TextView)itemView.findViewById(R.id.timestamp);
         }
         @Override
         public void onClick(View v) {
