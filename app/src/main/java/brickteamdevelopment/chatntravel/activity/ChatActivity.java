@@ -4,7 +4,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.support.design.widget.Snackbar;
 import android.support.v4.content.LocalBroadcastManager;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
@@ -95,10 +97,12 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         }else {
             
             // Se non è una chat nuova ottengo i dettagli dell'utente dal db
-            user    =   new UserItem();
-            user    =   db.getUserDetails(user.getIdUser());
-            user.setIdUser(getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID));
 
+            user    =   db.getUserDetails(getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID));
+            if(user==null)
+                user    =   new UserItem();
+
+            user.setIdUser(getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID));
         }
 
         pref.removeNotification(user.getIdUser());
@@ -204,12 +208,6 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                         
                         messageListAdapter.setSended(lastMessageId);
                         messageListAdapter.notifyDataSetChanged();
-                    } else {
-                        String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText(getApplicationContext(),
-                                        errorMsg,
-                                        Toast.LENGTH_LONG
-                                        ).show();
                     }
                 } catch (JSONException e) {}
             }
@@ -253,7 +251,6 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         AppController.getInstance().addToRequestQueue(strReq,
                                                         AppConfig.SEND_TAG,
                                                         getApplicationContext());
-
     }
 
     public void getUserDetails(final int idUser){
@@ -281,20 +278,12 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                                                             (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
                         db.updateDetails(user);
                         showChatDetails();
-                    } else {
-                        String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText(getApplicationContext(),
-                                        errorMsg,
-                                        Toast.LENGTH_LONG
-                                        ).show();
                     }
                 } catch (JSONException e) {}
             }
         }, new Response.ErrorListener() {
             @Override
-            public void onErrorResponse(VolleyError error) {
-                ToastManager.handleVolleyToast(getApplicationContext(),error);
-            }
+            public void onErrorResponse(VolleyError error) {}
         }) {
             @Override
             protected Map<String, String> getParams() {

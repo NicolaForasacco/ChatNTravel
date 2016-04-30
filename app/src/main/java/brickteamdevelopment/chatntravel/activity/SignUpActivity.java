@@ -109,10 +109,7 @@ public class SignUpActivity extends AppCompatActivity {
                         startActivity(new Intent(SignUpActivity.this, EditProfileActivity.class));
                         finish();
                     } else {
-                        Toast.makeText(getApplicationContext(),
-                                        jObj.getString("error_msg"),
-                                        Toast.LENGTH_LONG
-                                        ).show();
+                        ToastManager.handleToast(getApplicationContext(),"Wrong email or password");
                     }
                 } catch (JSONException e) {}
             }
