@@ -302,6 +302,12 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
 
     @Override
+    protected void onPause() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+        super.onPause();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
 
