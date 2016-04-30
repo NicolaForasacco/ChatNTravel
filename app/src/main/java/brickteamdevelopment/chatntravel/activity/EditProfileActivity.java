@@ -253,9 +253,6 @@ public class EditProfileActivity extends AppCompatActivity {
                                                                 (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
                         db.updateDetails(user);
                         finish();
-                    } else {
-                        String errorMsg = jObj.getString("error_msg");
-                        Toast.makeText( getApplicationContext(), errorMsg, Toast.LENGTH_LONG).show();
                     }
                 } catch (JSONException e) {}
             }

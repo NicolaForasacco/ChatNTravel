@@ -109,10 +109,7 @@ public class LoginActivity extends AppCompatActivity {
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {
-                        Toast.makeText(getApplicationContext(),
-                                        jObj.getString("error_msg"),
-                                        Toast.LENGTH_LONG
-                                        ).show();
+                        ToastManager.handleToast(getApplicationContext(),"Wrong email or password");
                     }
                 } catch (JSONException e) {}
             }
