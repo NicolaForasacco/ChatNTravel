@@ -17,7 +17,6 @@ public class UserItem implements Parcelable {
     private String image;
     private String thumbnail;
     private String email;
-    private int idDetails;
 
     protected UserItem(Parcel in) {
         idUser = in.readInt();
@@ -30,7 +29,6 @@ public class UserItem implements Parcelable {
         image = in.readString();
         thumbnail = in.readString();
         email = in.readString();
-        idDetails = in.readInt();
     }
 
     @Override
@@ -50,7 +48,6 @@ public class UserItem implements Parcelable {
         dest.writeString(image);
         dest.writeString(thumbnail);
         dest.writeString(email);
-        dest.writeInt(idDetails);
     }
 
     @SuppressWarnings("unused")
@@ -66,7 +63,7 @@ public class UserItem implements Parcelable {
         }
     };
 
-    public UserItem(int idUser,int idDetails,String name,String country,String description,String job,String visited,String image,String thumbnail,int birthYear) {
+    public UserItem(int idUser,String name,String country,String description,String job,String visited,String image,String thumbnail,int birthYear) {
 
         this.idUser         =   idUser;
         this.name           =   name;
@@ -77,7 +74,6 @@ public class UserItem implements Parcelable {
         this.birthYear      =   birthYear;
         this.image          =   image;
         this.thumbnail      =   thumbnail;
-        this.idDetails      =   idDetails;
     }
 
     public UserItem(int uid,String name,String country,String thumbnail){
@@ -110,8 +106,6 @@ public class UserItem implements Parcelable {
 
     public String getEmail() { return email; }
 
-    public int getIdDetails() { return idDetails; }
-
     public int getBirthYear(){ return birthYear; }
 
     public int getYear(){
@@ -143,8 +137,6 @@ public class UserItem implements Parcelable {
 
     public void setEmail(String email) { this.email = email; }
 
-    public void setIdDetails(int idDetails) { this.idDetails = idDetails; }
-
     //endregion
 
     //endregion
@@ -171,7 +163,7 @@ public class UserItem implements Parcelable {
     public Boolean imageIsNotNull(){ return isStringValid(image); }
 
     public Boolean birthYearIsValid(){
-        return birthYear > 0;
+        return (birthYear > 0 && (Calendar.getInstance().get(Calendar.YEAR) - birthYear)>0);
     }
 
     //endregion
