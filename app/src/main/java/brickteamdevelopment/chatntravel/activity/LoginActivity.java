@@ -85,17 +85,19 @@ public class LoginActivity extends AppCompatActivity {
                     if ( ! error) {
 
                         JSONObject user     =   jObj.getJSONObject("user");
-                        JSONObject details  =   user.getJSONObject(SQLiteHandler.DETAILS_TABLE);
-                        UserItem userItem   =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
-                                                                            details.getInt(SQLiteHandler.KEY_ID_DETAILS),
-                                                                            user.getString(SQLiteHandler.KEY_NAME),
-                                                                            details.getString(SQLiteHandler.KEY_COUNTRY),
-                                                                            details.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                                                            details.getString(SQLiteHandler.KEY_JOB),
-                                                                            details.getString(SQLiteHandler.KEY_VISITED),
-                                                                            "",
-                                                                            details.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                                            (! details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR): 0);
+
+                        UserItem userItem       =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
+                                user.getString(SQLiteHandler.KEY_NAME),
+                                user.getString(SQLiteHandler.KEY_COUNTRY),
+                                user.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                user.getString(SQLiteHandler.KEY_JOB),
+                                user.getString(SQLiteHandler.KEY_VISITED),
+                                null,
+                                user.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                (user.isNull(SQLiteHandler.KEY_BYEAR)) ? user.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+
+
+
                         db.updateDetails(userItem);
                         session.setLogin(userItem.getIdUser(), true);
 

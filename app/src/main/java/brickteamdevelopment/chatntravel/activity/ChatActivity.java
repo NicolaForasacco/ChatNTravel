@@ -84,7 +84,6 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
             // Se è una nuova chat ottengo le informazioni del destinatario dal bundle contenuto negli extra dell'intent
             Bundle values   =   getIntent().getExtras().getBundle("user");
             user            =   new UserItem(values.getInt(SQLiteHandler.KEY_USER_ID),
-                                                values.getInt(SQLiteHandler.KEY_ID_DETAILS),
                                                 values.getString(SQLiteHandler.KEY_NAME),
                                                 values.getString(SQLiteHandler.KEY_COUNTRY),
                                                 values.getString(SQLiteHandler.KEY_DESCRIPTION),
@@ -264,18 +263,16 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
-                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
-
-                        user                =   new UserItem(idUser,
-                                                            details.getInt(SQLiteHandler.KEY_ID_DETAILS),
+                        UserItem user       =   new UserItem(idUser,
                                                             jObj.getString(SQLiteHandler.KEY_NAME),
-                                                            details.getString(SQLiteHandler.KEY_COUNTRY),
-                                                            details.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                                            details.getString(SQLiteHandler.KEY_JOB),
-                                                            details.getString(SQLiteHandler.KEY_VISITED),
+                                                            jObj.getString(SQLiteHandler.KEY_COUNTRY),
+                                                            jObj.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                            jObj.getString(SQLiteHandler.KEY_JOB),
+                                                            jObj.getString(SQLiteHandler.KEY_VISITED),
                                                             null,
-                                                            details.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                            (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+                                                            jObj.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                            jObj.getInt(SQLiteHandler.KEY_BYEAR));
+
                         db.updateDetails(user);
                         showChatDetails();
                     }
@@ -324,6 +321,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         public void onReceive(Context context, Intent intent) {
 
             Utility.cancelNotification(getApplicationContext());
+            pref.removeNotification(user.getIdUser());
 
             // Nel momento in cui si riceve un broadcast intent si richiede all'adapter l'aggiornamento della lista visualizzata dei messaggi
             messageListAdapter.data = db.getChatMessages(user.getIdUser());

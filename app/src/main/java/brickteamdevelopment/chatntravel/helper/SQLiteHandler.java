@@ -28,7 +28,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     //region Key_and_tables
 
     private static final String USERS_TABLE           = "users";
-    public  static final String DETAILS_TABLE         ="details";
     private static final String MESSAGES_TABLE        = "messages";
     private static final String CHAT_TABLE            = "chats";
 
@@ -36,7 +35,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     public  static final String KEY_NAME              = "name";
     public  static final String KEY_EMAIL             = "email";
 
-    public  static final String KEY_ID_DETAILS        = "idDetails";
     public  static final String KEY_IMAGE             = "image";
     public  static final String KEY_THUMBNAIL         = "thumbnail";
 
@@ -70,23 +68,18 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String CREATE_DETAILS_TABLE = "CREATE TABLE "+DETAILS_TABLE+"("
-                + KEY_ID_DETAILS + " INTEGER PRIMARY KEY,"
+
+        String CREATE_USERS_TABLE = "CREATE TABLE " + USERS_TABLE + "("
+                + KEY_USER_ID + " INTEGER PRIMARY KEY,"
+                + KEY_NAME + " TEXT,"
+                + KEY_EMAIL + " TEXT UNIQUE,"
                 + KEY_IMAGE + " BLOB ,"
                 + KEY_THUMBNAIL + " BLOB ,"
                 + KEY_DESCRIPTION + " TEXT,"
                 + KEY_JOB + " TEXT,"
                 + KEY_BYEAR + " INTEGER,"
                 + KEY_VISITED + " TEXT,"
-                + KEY_COUNTRY+" TEXT "+")";
-        db.execSQL(CREATE_DETAILS_TABLE);
-
-        String CREATE_USERS_TABLE = "CREATE TABLE " + USERS_TABLE + "("
-                + KEY_USER_ID + " INTEGER PRIMARY KEY,"
-                + KEY_NAME + " TEXT,"
-                + KEY_EMAIL + " TEXT UNIQUE,"
-                + KEY_ID_DETAILS + " INTEGER,"
-                +" FOREIGN KEY "+"("+KEY_ID_DETAILS+")"+" REFERENCES "+DETAILS_TABLE+"("+KEY_ID_DETAILS+")"+ ")";
+                + KEY_COUNTRY+" TEXT "+ ")";
         db.execSQL(CREATE_USERS_TABLE);
  
         String CREATE_MESSAGE_TABLE = "CREATE TABLE "+MESSAGES_TABLE+"("
@@ -182,7 +175,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
             values.put(KEY_USER_ID,     idUsers);
             values.put(KEY_EMAIL,       email);
             values.put(KEY_NAME,        name);
-            values.put(KEY_ID_DETAILS,  -1);
 
             db.insert(USERS_TABLE,
                         null,
@@ -209,75 +201,20 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         if(cursor.getCount() > 0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
 
             values.put(KEY_NAME, user.getName());
-            
+            values.put(KEY_DESCRIPTION, user.getDescription());
+            values.put(KEY_JOB,         user.getJob());
+            values.put(KEY_VISITED,     user.getVisited());
+            values.put(KEY_IMAGE,       user.getImage());
+            values.put(KEY_THUMBNAIL,   user.getThumbnail());
+            values.put(KEY_BYEAR,       user.getBirthYear());
+            values.put(KEY_COUNTRY,     user.getCountry());
+
             db.update(USERS_TABLE,
                         values,
                         KEY_USER_ID + "=?",
                         new String[]{
                                 Integer.toString(user.getIdUser())
                         });
-
-            cursor.moveToFirst();
-            int idDet = cursor.getInt(cursor.getColumnIndex(
-                                                            KEY_ID_DETAILS
-                                                            ));
-                                                            
-            if(idDet == -1){ // Se non è presente il record dettagli relativo all'utente in questione se ne inserisce uno
-
-                values = new ContentValues();
-                
-                values.put(KEY_ID_DETAILS,  user.getIdDetails());
-                values.put(KEY_DESCRIPTION, user.getDescription());
-                values.put(KEY_JOB,         user.getJob());
-                values.put(KEY_VISITED,     user.getVisited());
-                values.put(KEY_IMAGE,       user.getImage());
-                values.put(KEY_THUMBNAIL,   user.getThumbnail());
-                values.put(KEY_BYEAR,       user.getBirthYear());
-                values.put(KEY_COUNTRY,     user.getCountry());
-
-                db.insert(DETAILS_TABLE,
-                            null,
-                            values);
-
-                values = new ContentValues();
-                values.put(KEY_ID_DETAILS, user.getIdDetails());
-                
-                db.update(USERS_TABLE,
-                            values,
-                            KEY_USER_ID + "=?", 
-                            new String[]{
-                                Integer.toString(user.getIdUser())
-                            });
-                
-            }else {   //E' già presente un record dettagli per l'utente in questione
-
-                values = new ContentValues();
-                
-                values.put(KEY_DESCRIPTION, user.getDescription());
-                values.put(KEY_JOB,         user.getJob());
-                values.put(KEY_VISITED,     user.getVisited());
-                values.put(KEY_IMAGE,       user.getImage());
-                values.put(KEY_THUMBNAIL,   user.getThumbnail());
-                values.put(KEY_BYEAR,       user.getBirthYear());
-                values.put(KEY_COUNTRY,     user.getCountry());
-                
-                db.update(DETAILS_TABLE,
-                            values, 
-                            KEY_ID_DETAILS + "=?", 
-                            new String[]{
-                                Integer.toString(user.getIdDetails())
-                            });
-
-                values = new ContentValues();
-                values.put(KEY_ID_DETAILS, user.getIdDetails());
-                
-                db.update(USERS_TABLE,
-                            values, 
-                            KEY_USER_ID + "=?", 
-                            new String[]{
-                                Integer.toString(user.getIdUser())
-                            });
-            }
         }
         db.close();
     }
@@ -298,16 +235,13 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
         if(cursor.getCount() > 0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
 
-            int idDet = cursor.getInt(cursor.getColumnIndex(
-                                                            KEY_ID_DETAILS
-                                                            ));
             values.put(KEY_IMAGE, image);
                         
-            db.update(DETAILS_TABLE, 
+            db.update(USERS_TABLE,
                         values, 
-                        KEY_ID_DETAILS + "=?", 
+                        KEY_USER_ID + "=?",
                         new String[]{
-                            Integer.toString(idDet)
+                            Integer.toString(idUser)
                         });
 
         }
@@ -335,29 +269,15 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                                                                 KEY_NAME
                                                                 )));
             user.setIdUser(idUser);
+            user.setBirthYear(cursor.getInt(cursor.getColumnIndex(      KEY_BYEAR)));
+            user.setVisited(cursor.getString(cursor.getColumnIndex(     KEY_VISITED)));
+            user.setCountry(cursor.getString(cursor.getColumnIndex(     KEY_COUNTRY)));
+            user.setDescription(cursor.getString(cursor.getColumnIndex( KEY_DESCRIPTION)));
+            user.setJob(cursor.getString(cursor.getColumnIndex(         KEY_JOB)));
+            user.setCountry(cursor.getString(cursor.getColumnIndex(     KEY_COUNTRY)));
+            user.setImage(cursor.getString(cursor.getColumnIndex(       KEY_IMAGE)));
+            user.setThumbnail(cursor.getString(cursor.getColumnIndex(   KEY_THUMBNAIL)));
 
-            query = "SELECT * FROM " 
-                    + DETAILS_TABLE 
-                    + " WHERE " 
-                    + KEY_ID_DETAILS + "=?";
-                    
-            cursor = db.rawQuery(query,
-                                    new String[]{
-                                        String.valueOf(cursor.getInt(cursor.getColumnIndex(
-                                                                                            KEY_ID_DETAILS
-                                                                                            )))
-                                    });
-
-            if (cursor.moveToFirst()) {
-                user.setBirthYear(cursor.getInt(cursor.getColumnIndex(      KEY_BYEAR)));
-                user.setVisited(cursor.getString(cursor.getColumnIndex(     KEY_VISITED)));
-                user.setCountry(cursor.getString(cursor.getColumnIndex(     KEY_COUNTRY)));
-                user.setDescription(cursor.getString(cursor.getColumnIndex( KEY_DESCRIPTION)));
-                user.setJob(cursor.getString(cursor.getColumnIndex(         KEY_JOB)));
-                user.setCountry(cursor.getString(cursor.getColumnIndex(     KEY_COUNTRY)));
-                user.setImage(cursor.getString(cursor.getColumnIndex(       KEY_IMAGE)));
-                user.setThumbnail(cursor.getString(cursor.getColumnIndex(   KEY_THUMBNAIL)));
-            }
             return user;
         }
         db.close();

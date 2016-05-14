@@ -103,18 +103,15 @@ public class MyGcmPushReceiver extends GcmListenerService {
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
-
-                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
                         UserItem user       =   new UserItem(idUser,
-                                                            details.getInt(SQLiteHandler.KEY_ID_DETAILS),
                                                             jObj.getString(SQLiteHandler.KEY_NAME),
-                                                            details.getString(SQLiteHandler.KEY_COUNTRY),
-                                                            details.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                                            details.getString(SQLiteHandler.KEY_JOB),
-                                                            details.getString(SQLiteHandler.KEY_VISITED),
+                                                            jObj.getString(SQLiteHandler.KEY_COUNTRY),
+                                                            jObj.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                            jObj.getString(SQLiteHandler.KEY_JOB),
+                                                            jObj.getString(SQLiteHandler.KEY_VISITED),
                                                             null,
-                                                            details.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                            (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+                                                            jObj.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                            jObj.getInt(SQLiteHandler.KEY_BYEAR));
                         db.insertMessage(idUser,
                                         user,
                                         message,

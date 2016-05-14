@@ -240,17 +240,16 @@ public class EditProfileActivity extends AppCompatActivity {
 
                     if (!error) {
 
-                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
-                        user                =   new UserItem(user.getIdUser(),
-                                                                details.getInt(SQLiteHandler.KEY_ID_DETAILS),
-                                                                user.getName(),
-                                                                details.getString(SQLiteHandler.KEY_COUNTRY),
-                                                                details.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                                                details.getString(SQLiteHandler.KEY_JOB),
-                                                                details.getString(SQLiteHandler.KEY_VISITED),
-                                                                null,
-                                                                details.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                                (details.isNull(SQLiteHandler.KEY_BYEAR)) ? details.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+                        user       =   new UserItem(user.getIdUser(),
+                                                    user.getName(),
+                                                    jObj.getString(SQLiteHandler.KEY_COUNTRY),
+                                                    jObj.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                    jObj.getString(SQLiteHandler.KEY_JOB),
+                                                    jObj.getString(SQLiteHandler.KEY_VISITED),
+                                                    user.getImage(),
+                                                    jObj.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                    jObj.getInt(SQLiteHandler.KEY_BYEAR));
+
                         db.updateDetails(user);
                         finish();
                     }
@@ -313,6 +312,9 @@ public class EditProfileActivity extends AppCompatActivity {
         switch (id)
         {
             case R.id.done:    // se viene premuto l'opzione ok presente nel menu
+
+                if (!user.imageIsNotNull())
+                    user.setImage("");
 
                 user.setName(((EditText)findViewById(R.id.name)).getText().toString());
                 user.setDescription(((EditText)findViewById(R.id.description)).getText().toString());

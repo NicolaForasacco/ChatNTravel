@@ -101,7 +101,7 @@ public class ProfileActivity extends AppCompatActivity {
             txvDescription.setText(user.getDescription());
 
         if(user.birthYearIsValid())
-            txvAge.setText(String.valueOf(user.getBirthYear()));
+            txvAge.setText(String.valueOf(user.getYear()));
 
         if(user.visitedIsNotNull())
             txvVisited.setText(user.getVisited());
@@ -211,7 +211,6 @@ public class ProfileActivity extends AppCompatActivity {
                             values.putString(SQLiteHandler.KEY_VISITED,     user.getVisited());
                             values.putString(SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
                             values.putInt(SQLiteHandler.KEY_BYEAR,          user.getBirthYear());
-                            values.putInt(SQLiteHandler.KEY_ID_DETAILS,     user.getIdDetails());
                             values.putString(SQLiteHandler.KEY_THUMBNAIL,   user.getThumbnail());
 
                             Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
@@ -260,18 +259,16 @@ public class ProfileActivity extends AppCompatActivity {
                     boolean error = jObj.getBoolean("error");
 
                     if ( ! error) {
+                        user       =   new UserItem(idUser,
+                                                    jObj.getString(SQLiteHandler.KEY_NAME),
+                                                    jObj.getString(SQLiteHandler.KEY_COUNTRY),
+                                                    jObj.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                    jObj.getString(SQLiteHandler.KEY_JOB),
+                                                    jObj.getString(SQLiteHandler.KEY_VISITED),
+                                                    image,
+                                                    jObj.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                    jObj.getInt(SQLiteHandler.KEY_BYEAR));
 
-                        JSONObject details  =   jObj.getJSONObject(SQLiteHandler.DETAILS_TABLE);
-                        user                =   new UserItem(idUser,
-                                                            details.getInt(SQLiteHandler.KEY_ID_DETAILS),
-                                                            jObj.getString(SQLiteHandler.KEY_NAME),
-                                                            details.getString(SQLiteHandler.KEY_COUNTRY),
-                                                            details.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                                            details.getString(SQLiteHandler.KEY_JOB),
-                                                            details.getString(SQLiteHandler.KEY_VISITED),
-                                                            image,
-                                                            details.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                            ( ! details.isNull(SQLiteHandler.KEY_BYEAR))? details.getInt(SQLiteHandler.KEY_BYEAR): 0);
                         db.updateDetails(user);  // Se aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
                         showDetails();
 
