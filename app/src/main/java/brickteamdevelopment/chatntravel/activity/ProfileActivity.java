@@ -329,6 +329,7 @@ public class ProfileActivity extends AppCompatActivity {
             case R.id.edit:
                 super.onOptionsItemSelected(item);
                 Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
+                intent.putExtra(AppConfig.IS_FIRST_EDIT_TAG,false);
 
                 ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
                         ProfileActivity.this,

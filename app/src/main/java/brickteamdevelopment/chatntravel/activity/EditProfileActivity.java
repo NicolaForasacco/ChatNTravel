@@ -1,5 +1,6 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -64,6 +65,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private Toolbar                 toolbar;
     private ImageView               imgView;
     private ProgressDialogManager   dialog;
+    private boolean                 isFirstEdit;
 
     private EditText                edt_name,
                                     edt_description,
@@ -77,18 +79,23 @@ public class EditProfileActivity extends AppCompatActivity {
     private StringSpinnerAdapter    spinnerNationAdapter,
                                     spinnerBirthAdapter;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.edit_profile_layout);
 
-        db          =   new SQLiteHandler(getApplicationContext());
-        session     =   new SessionManager(getApplicationContext());
-        dialog      =   new ProgressDialogManager(EditProfileActivity.this);
-        int idUser  =   session.loggedUser();
-        user        =   db.getUserDetails(idUser);
 
-        toolbar     =   (Toolbar)findViewById(R.id.toolbar);
+
+        isFirstEdit =   getIntent().getExtras().getBoolean(AppConfig.IS_FIRST_EDIT_TAG,false);
+
+        db                  =   new SQLiteHandler(getApplicationContext());
+        session             =   new SessionManager(getApplicationContext());
+        dialog              =   new ProgressDialogManager(EditProfileActivity.this);
+        int idUser          =   session.loggedUser();
+        user                =   db.getUserDetails(idUser);
+
+        toolbar             =   (Toolbar)findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
@@ -251,6 +258,12 @@ public class EditProfileActivity extends AppCompatActivity {
                                                     jObj.getInt(SQLiteHandler.KEY_BYEAR));
 
                         db.updateDetails(user);
+
+                        if(isFirstEdit){
+                            Intent returnIntent = new Intent();
+                            setResult(Activity.RESULT_OK,returnIntent);
+                        }
+
                         finish();
                     }
                 } catch (JSONException e) {}
@@ -322,12 +335,17 @@ public class EditProfileActivity extends AppCompatActivity {
                 user.setVisited(((EditText)findViewById(R.id.visited)).getText().toString());
 
                 updateDetails();
+
                 break;
             case android.R.id.home:
-                super.onOptionsItemSelected(item);
-                this.finish();
 
-                Utility.startActivityTransition(EditProfileActivity.this,AppConfig.ACTIVITY_CLOSING);
+                if(!isFirstEdit){
+                    super.onOptionsItemSelected(item);
+                    this.finish();
+
+                    Utility.startActivityTransition(EditProfileActivity.this,AppConfig.ACTIVITY_CLOSING);
+                }
+
                 break;
         }
         return true;

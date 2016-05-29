@@ -1,8 +1,10 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.support.v4.app.NotificationCompat;
 import android.support.v7.app.AppCompatActivity;
 import android.text.TextUtils;
 import android.view.View;
@@ -88,10 +90,12 @@ public class SignUpActivity extends AppCompatActivity {
                 AppConfig.URL_SIGNUP, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
+
                 dialog.hide();
                 try {
                     JSONObject jObj =   new JSONObject(response);
                     boolean error   =   jObj.getBoolean("error");
+
                     if (!error) {
                         
                         JSONObject user =   jObj.getJSONObject("user");
@@ -106,8 +110,11 @@ public class SignUpActivity extends AppCompatActivity {
                                     name,
                                     email);
 
-                        startActivity(new Intent(SignUpActivity.this, EditProfileActivity.class));
-                        finish();
+                        Intent intent = new Intent(SignUpActivity.this, EditProfileActivity.class);
+                        intent.putExtra(AppConfig.IS_FIRST_EDIT_TAG,true);
+
+                        startActivityForResult(intent,1);
+
                     } else {
                         ToastManager.handleToast(getApplicationContext(),"Wrong email or password");
                     }
@@ -134,5 +141,15 @@ public class SignUpActivity extends AppCompatActivity {
         AppController.getInstance().addToRequestQueue(strReq,
                                                         AppConfig.SIGNUP_TAG,
                                                         getApplicationContext());
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if(requestCode == 1){
+            if(resultCode == Activity.RESULT_OK){
+                startActivity(new Intent(SignUpActivity.this,MainActivity.class));
+                finish();
+            }
+        }
     }
 }

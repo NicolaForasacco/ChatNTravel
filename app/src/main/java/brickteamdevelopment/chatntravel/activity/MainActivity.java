@@ -142,6 +142,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                     progress.setVisibility(View.VISIBLE);
                     search(edtSearch.getText().toString());
+                }else {
+
+                    //il testo è vuoto quindi si mostra una lista vuota
+                    showProfileList();
                 }
             }
 
@@ -217,37 +221,47 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 int lastResultNumber = profileListAdapter.data.size();
 
                 try {
-                    JSONObject jObj =   new JSONObject(response);
-                    boolean error   =   jObj.getBoolean("error");
 
-                    profileListAdapter.data.clear();
-                    profileListAdapter.notifyDataSetChanged();
+                    // si controlla che la stringa ricercata sia la stessa di quella presente nella barra di ricerca
+                    // questo per evitare che le response a ricerche precedenti all'utlima effettuata non vengano mostrate
+                    if(strToSearch.compareTo(edtSearch.getText().toString())==0){
 
-                    if ( ! error) {
+                        JSONObject jObj =   new JSONObject(response);
+                        boolean error   =   jObj.getBoolean("error");
 
-                        JSONArray users = jObj.getJSONArray("users");
-                        for(int i = 0; i < users.length(); i++) {
-
-                            JSONObject user =   users.getJSONObject(i);
-                            UserItem u      =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
-                                                                user.getString(SQLiteHandler.KEY_NAME),
-                                                                user.getString(SQLiteHandler.KEY_COUNTRY),
-                                                                user.getString(SQLiteHandler.KEY_THUMBNAIL)
-                                                                );
-                            profileListAdapter.insert(u);
-                        }
-
+                        profileListAdapter.data.clear();
                         profileListAdapter.notifyDataSetChanged();
-                        progress.setVisibility(View.GONE);
-                        profileList.setVisibility(View.VISIBLE);
 
-                        if(profileListAdapter.data.size() < 1)
-                            ToastManager.handleToast(getApplicationContext(), "No matching result");
+                        if ( ! error) {
 
-                    } else {
+                            JSONArray users = jObj.getJSONArray("users");
+                            for(int i = 0; i < users.length(); i++) {
+
+                                JSONObject user =   users.getJSONObject(i);
+                                UserItem u      =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
+                                                                    user.getString(SQLiteHandler.KEY_NAME),
+                                                                    user.getString(SQLiteHandler.KEY_COUNTRY),
+                                                                    user.getString(SQLiteHandler.KEY_THUMBNAIL)
+                                                                    );
+                                profileListAdapter.insert(u);
+                            }
+
+                            profileListAdapter.notifyDataSetChanged();
+                            progress.setVisibility(View.GONE);
+                            profileList.setVisibility(View.VISIBLE);
+
+                            if(profileListAdapter.data.size() < 1)
+                                ToastManager.handleToast(getApplicationContext(), "No matching result");
+
+                        } else {
+                            progress.setVisibility(View.GONE);
+                            if(lastResultNumber > 0)
+                                ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
+                        }
+                    }else{
+
+                        //non viene mostrato il risultato della  ricerca quindi si mostrano i risultati dell'ultima ricerca
                         progress.setVisibility(View.GONE);
-                        if(lastResultNumber > 0)
-                            ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
                     }
                 } catch (JSONException e) {}
             }
