@@ -26,6 +26,7 @@ public class AppConfig {
     public static Boolean ACTIVITY_CLOSING      =   false;
     public static String IS_NEW_CHAT            =   "isNewChat";
     public static String PROFILE_TYPE_TAG       =   "profileType";
+    public static String IS_FIRST_EDIT_TAG         =   "isFirstEdit";
 
     public enum ProfileType{
         NEW_CONTACT,
