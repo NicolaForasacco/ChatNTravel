@@ -58,6 +58,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
     private SQLiteHandler                       db;
     private SessionManager                      pref;
+
     private android.support.v7.widget.Toolbar   toolbar;
     private ChatListAdapter                     chatListAdapter;
     private ProfilesListAdapter                 profileListAdapter;
@@ -85,6 +86,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             db = new SQLiteHandler(getApplicationContext());
             if (checkPlayServices())
                 registerGCM();
+
             componentInit();
         }
     }
@@ -112,9 +114,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
     /*
      * Metodo che mostra tutti gli elementi presenti durante la  ricerca :
-     * -edit text
-     * -bottone cancella
-     * -lsta risultati 
+     * - edit text
+     * - bottone cancella
+     * - lista risultati
      */
     private void showSearchElements(){
 
@@ -157,6 +159,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             @Override
             public void onClick(View v) {
                 hideSearchElements();
+                edtSearch.setText("");
             }
         });
     }
@@ -185,6 +188,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
                                                     db.getChatList(),
                                                     R.layout.user_row_layout);
+
         chatListAdapter.setOnItemCLickListener(this);
 
         chatList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
@@ -201,6 +205,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         profileListAdapter  =   new ProfilesListAdapter(getApplicationContext(),
                                                         Collections.EMPTY_LIST,
                                                         R.layout.user_row_layout);
+
         profileListAdapter.setOnItemCLickListener(this);
 
         profileList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
@@ -255,7 +260,6 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                         } else {
                             progress.setVisibility(View.GONE);
-                            if(lastResultNumber > 0)
                                 ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
                         }
                     }else{
@@ -306,12 +310,15 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+
         switch(id)
         {
             case R.id.profile:
                 super.onOptionsItemSelected(item);
 
                 Intent intent = new Intent(getApplicationContext(), ProfileActivity.class);
+
+                //indico che il tipo di profilo che sarà visualizzato è quello dell'utente stesso
                 intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.LOGGED_USER);
                 startActivity(intent);
 
@@ -333,20 +340,28 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         if( ! isUserSearching){
 
+            //è stata effettuato un click su una chat
             intent = new Intent(getApplicationContext(), ChatActivity.class);
-            intent.putExtra(AppConfig.IS_NEW_CHAT,      false);
-            intent.putExtra(SQLiteHandler.KEY_USER_ID,  chatListAdapter.data.get(position).getIdRecipient());
+
+            //viene indicato che non è una nuova chat
+            intent.putExtra(AppConfig.IS_NEW_CHAT, false);
+            //viene indicato il destinatario della chat(che è l'id della chat stessa) (vedi DB)
+            intent.putExtra(SQLiteHandler.KEY_USER_ID, chatListAdapter.data.get(position).getIdRecipient());
+
             startActivity(intent);
             Utility.startActivityTransition(MainActivity.this, true);
 
         }else {
 
+            //è stato effettuato un click su un profilo
             intent = new Intent(getApplicationContext(), ProfileActivity.class);
-            intent.putExtra(SQLiteHandler.KEY_USER_ID,  profileListAdapter.data.get(position).getIdUser());
+
+            //viene indicato l'id dell'utente
+            intent.putExtra(SQLiteHandler.KEY_USER_ID, profileListAdapter.data.get(position).getIdUser());
+            //viene indicato che il tipo di profilo che sarà visualizzato è un nuovo contatto
             intent.putExtra(AppConfig.PROFILE_TYPE_TAG, AppConfig.ProfileType.NEW_CONTACT);
 
             ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                    // the context of the activity
                     MainActivity.this,
                     new Pair<View, String>(view.findViewById(R.id.title),       "transition_name"),
                     new Pair<View, String>(view.findViewById(R.id.subtitle),    "transition_country"),
@@ -377,7 +392,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
     /*
      * Broadcast receiver che resta in ascolto di intent da parte del gcmPushReceiver
-     * Se arriva un intent si "aggiorna" la lista delle chat
+     * Se arriva un intent si aggiorna la lista delle chat
      */
     BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
@@ -386,6 +401,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             if(intent.getAction().equals(AppConfig.SENT_TOKEN_TO_SERVER)){
 
             }else if(intent.getAction().equals(AppConfig.NO_INTERNET_CONNECTION)){
+
+                //è arrivato un intent che indica la mancanza di connessione
                 Snackbar snackbar = Snackbar
                         .make((findViewById(R.id.coordinator_lyt)), "No internet connection!", Snackbar.LENGTH_INDEFINITE)
                         .setAction("RETRY", new View.OnClickListener() {
@@ -402,8 +419,11 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 textView.setTextColor(Color.WHITE);
                 snackbar.show();
             }else{
+
+                //è arrivato un nuovo messaggio
                 Utility.cancelNotification(getApplicationContext());
                 if( ! isUserSearching)
+                    //viene ricreata la lista delle chat in modo da vederle aggiornate
                     showChatList();
             }
         }
@@ -421,6 +441,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         super.onStop();
     }
 
+    /*
+     * Metodo che controlla la presenza dei google play service
+     */
     private boolean checkPlayServices() {
 
         GoogleApiAvailability apiAvailability   =   GoogleApiAvailability.getInstance();
@@ -447,6 +470,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         return true;
     }
 
+    /*
+     * Metodo che fa partire il servizio che si occupa di ottenere il gcm registration id
+     */
     private void registerGCM() {
 
         Intent intent = new Intent(this, GcmIntentService.class);

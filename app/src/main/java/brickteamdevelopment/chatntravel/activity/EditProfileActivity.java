@@ -65,6 +65,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private Toolbar                 toolbar;
     private ImageView               imgView;
     private ProgressDialogManager   dialog;
+
     private boolean                 isFirstEdit;
 
     private EditText                edt_name,
@@ -85,9 +86,7 @@ public class EditProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.edit_profile_layout);
 
-
-
-        isFirstEdit =   getIntent().getExtras().getBoolean(AppConfig.IS_FIRST_EDIT_TAG,false);
+        isFirstEdit         =   getIntent().getExtras().getBoolean(AppConfig.IS_FIRST_EDIT_TAG,false);
 
         db                  =   new SQLiteHandler(getApplicationContext());
         session             =   new SessionManager(getApplicationContext());
@@ -150,6 +149,9 @@ public class EditProfileActivity extends AppCompatActivity {
         showDetails();
     }
 
+    /*
+     * Metodo che mostra tutti i dettagli dell'utente
+     */
     private void showDetails(){
 
         edt_name.setText(user.getName());
@@ -169,16 +171,17 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private static int RESULT_LOAD_IMG = 1;
 
+    /*
+     * Metodo che apre la galleria del telefono per selezionare un'immagine
+     */
     public void loadImagefromGallery() {
-        // Create intent to Open Image applications like Gallery, Google Photos
         Intent galleryIntent = new Intent(Intent.ACTION_PICK,
                 android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        // Start the Intent
         startActivityForResult(galleryIntent, RESULT_LOAD_IMG);
     }
 
     /*
-     * Evento chiamato quando l'utente a selezionato un'immagine dalla galleria
+     * Evento chiamato quando l'utente ha selezionato un'immagine dalla galleria
      */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -324,8 +327,9 @@ public class EditProfileActivity extends AppCompatActivity {
         int id = item.getItemId();
         switch (id)
         {
-            case R.id.done:    // se viene premuto l'opzione ok presente nel menu
+            case R.id.done:
 
+                // se viene premuto l'opzione ok presente nel menu
                 if (!user.imageIsNotNull())
                     user.setImage("");
 

@@ -47,11 +47,10 @@ public class GcmIntentService extends IntentService {
 
     }
 
-    /**
-     * Registering with GCM and obtaining the gcm registration id
+    /*
+     * Metodo che effettua la registrazione a GCM e ottiene il gcm registration id
      */
     private void registerGCM() {
-        //SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 
         try {
             InstanceID instanceID   =   InstanceID.getInstance(this);
@@ -66,12 +65,15 @@ public class GcmIntentService extends IntentService {
         LocalBroadcastManager.getInstance(this).sendBroadcast(registrationComplete);
     }
 
+    /*
+     * Metodo che invia il registration id al server
+     */
     private void sendRegistrationToServer(final String token) {
 
         final String tag_string_req =   "updateGcmRegId";
         final int idUser            =   new SessionManager(getApplicationContext()).loggedUser();
         if (idUser == 0) {
-            // user not found, redirecting him to login screen
+            //utente non trovato
             return;
         }
 
@@ -88,11 +90,8 @@ public class GcmIntentService extends IntentService {
 
                         Intent registrationComplete = new Intent(AppConfig.SENT_TOKEN_TO_SERVER);
                         LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(registrationComplete);
-                    } else {
-                        //Toast.makeText(getApplicationContext(), "Unable to send gcm registration id to our sever. " + obj.getJSONObject("error").getString("message"), Toast.LENGTH_LONG).show();
                     }
                 } catch (JSONException e) {
-                    //Toast.makeText(getApplicationContext(), "Json parse error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             }
         }, new Response.ErrorListener() {
