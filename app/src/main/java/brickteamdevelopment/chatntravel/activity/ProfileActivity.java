@@ -56,6 +56,8 @@ public class ProfileActivity extends AppCompatActivity {
     private LinearLayout            progress;
     private FloatingActionButton    fab;
     private UserItem                user;
+
+    //variabile usata per indicare se è già stata effettuata una richiesta http post per ottenere i dati dell'utente
     private boolean                 isUserDetailsChecked = false;
 
     private TextView                txvName,
@@ -74,8 +76,8 @@ public class ProfileActivity extends AppCompatActivity {
         profileType =   (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
  
         
-        if(profileType != AppConfig.ProfileType.LOGGED_USER
-                && profileType != AppConfig.ProfileType.KNOWN_CONTACT)
+        if(profileType != AppConfig.ProfileType.LOGGED_USER && profileType != AppConfig.ProfileType.KNOWN_CONTACT)
+
             //se l'activity è chiamata per mostrare un nuovo utente si mostra il layout con il fabButton
             setContentView(R.layout.details_fab_layout);
         else
@@ -87,6 +89,144 @@ public class ProfileActivity extends AppCompatActivity {
             checkDetails();
     }
 
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+
+        ViewGroup.LayoutParams params   =   findViewById(R.id.lyt_back_image).getLayoutParams();
+        params.height                   =   img.getHeight()/2;
+
+        findViewById(R.id.lyt_back_image).setLayoutParams(params);
+        super.onWindowFocusChanged(hasFocus);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        componentInit();
+
+        if(!isUserDetailsChecked)
+            checkDetails();
+    }
+
+    /*
+     * Metodo che controlla il tipo di utente di cui saranno visualizzati i risultati
+     */
+    public void checkDetails(){
+
+        if(profileType == AppConfig.ProfileType.LOGGED_USER){
+
+            // se l'utente è quello loggato allora si ottengono i dettagli dal db locale
+            user = db.getUserDetails(session.loggedUser());
+            showDetails();
+            isUserDetailsChecked = true;
+        }else {
+
+            // se l'utente da visualizzare non è quello loggato
+            int idUser  =   getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
+            // si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
+            user        =   db.getUserDetails(idUser);
+
+            if(user != null){
+                showDetails();
+            }else {
+                // l'utente è completamente nuovo quindi si mostra la progress bar in attesa dell'arrivo dei dettagli dal server
+                user = new UserItem();
+                findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
+                progress.setVisibility(View.VISIBLE);
+            }
+
+            // si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+            getUserDetails(idUser,user.getImage());
+        }
+    }
+
+    public void componentInit(){
+
+        txvName         =   (TextView)findViewById(R.id.name);
+        txvCountry      =   (TextView)findViewById(R.id.country);
+        txvJob          =   (TextView)findViewById(R.id.job);
+        txvDescription  =   (TextView)findViewById(R.id.description);
+        txvAge          =   (TextView)findViewById(R.id.age);
+        txvVisited      =   (TextView)findViewById(R.id.visited);
+        img             =   (ImageView)findViewById(R.id.image);
+        toolbar         =   (Toolbar) findViewById(R.id.toolbar);
+
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        getSupportActionBar().setHomeButtonEnabled(true);
+
+        img.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                // si fa partire l'activity FullScreenImageActivity per mostrare a schermo intero l'immagine profilo dell'utente
+
+                Intent intent = new Intent(getApplicationContext(),FullScreenImageActivity.class);
+                intent.putExtra(SQLiteHandler.KEY_USER_ID, user.getIdUser());
+                intent.putExtra(AppConfig.PROFILE_TYPE_TAG, profileType);
+
+                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                        ProfileActivity.this,
+                        new Pair<View, String>(img, "transition_image")
+                 );
+
+                ActivityCompat.startActivity(ProfileActivity.this,
+                                                intent,
+                                                options.toBundle());
+            }
+        });
+
+        if( ! (profileType == AppConfig.ProfileType.LOGGED_USER)) {
+
+
+            progress = (LinearLayout) findViewById(R.id.progress);
+
+            if(profileType == AppConfig.ProfileType.NEW_CONTACT){
+                
+                // Se è un nuovo utente si inizializza il fab button
+                fab = (FloatingActionButton)findViewById(R.id.fab);
+                fab.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (user.getIdUser() != 0) {
+
+                            Bundle values = new Bundle();
+
+                            values.putInt(SQLiteHandler.KEY_USER_ID,        user.getIdUser());
+                            values.putString(SQLiteHandler.KEY_NAME,        user.getName());
+                            values.putString(SQLiteHandler.KEY_COUNTRY,     user.getCountry());
+                            values.putString(SQLiteHandler.KEY_JOB,         user.getJob());
+                            values.putString(SQLiteHandler.KEY_VISITED,     user.getVisited());
+                            values.putString(SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
+                            values.putInt(SQLiteHandler.KEY_BYEAR,          user.getBirthYear());
+                            values.putString(SQLiteHandler.KEY_THUMBNAIL,   user.getThumbnail());
+
+                            Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
+                            intent.putExtra("user", values);
+
+                            // si indica che si tratta di una nuova chat
+                            intent.putExtra(AppConfig.IS_NEW_CHAT, true);
+
+                            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                    ProfileActivity.this,
+                                    new Pair<View, String>(txvName,     "transition_name"),
+                                    new Pair<View, String>(txvCountry,  "transition_country"),
+                                    new Pair<View, String>(img,         "transition_image")
+                            );
+
+                            ActivityCompat.startActivity(ProfileActivity.this,
+                                                            intent,
+                                                            options.toBundle());
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    /*
+     * Metodo che mostra tutti i dettagli dell'utente
+     */
     public void showDetails(){
         if(user.nameIsNotNull())
             txvName.setText(user.getName());
@@ -112,139 +252,13 @@ public class ProfileActivity extends AppCompatActivity {
             img.setImageResource(R.drawable.hoc);
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-
-        ViewGroup.LayoutParams params   =   findViewById(R.id.lyt_back_image).getLayoutParams();
-        params.height                   =   img.getHeight()/2;
-
-        findViewById(R.id.lyt_back_image).setLayoutParams(params);
-        super.onWindowFocusChanged(hasFocus);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        componentInit();
-
-        if(!isUserDetailsChecked)
-            checkDetails();
-    }
-
-    public void checkDetails(){
-
-        if(profileType == AppConfig.ProfileType.LOGGED_USER){
-
-            user = db.getUserDetails(session.loggedUser());
-            showDetails();
-        }else {
-
-            // Se l'utente da visualizzare non è quello loggato
-            int idUser  =   getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-            user        =   db.getUserDetails(idUser);  // Si cercano in ogni caso di ottenere dei dati provando a vedere sel nel db sono già presenti dettagli sull'utente
-
-            if(user != null){
-                showDetails();
-            }else {
-                user = new UserItem();
-                findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
-                progress.setVisibility(View.VISIBLE);
-            }
-
-            getUserDetails(idUser,user.getImage());  // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
-        }
-    }
-
-    public void componentInit(){
-
-        txvName         =   (TextView)findViewById(R.id.name);
-        txvCountry      =   (TextView)findViewById(R.id.country);
-        txvJob          =   (TextView)findViewById(R.id.job);
-        txvDescription  =   (TextView)findViewById(R.id.description);
-        txvAge          =   (TextView)findViewById(R.id.age);
-        txvVisited      =   (TextView)findViewById(R.id.visited);
-        img             =   (ImageView)findViewById(R.id.image);
-        toolbar         =   (Toolbar) findViewById(R.id.toolbar);
-
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        getSupportActionBar().setHomeButtonEnabled(true);
-
-        img.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                Intent intent = new Intent(getApplicationContext(),FullScreenImageActivity.class);
-                intent.putExtra(SQLiteHandler.KEY_USER_ID, user.getIdUser());
-                intent.putExtra(AppConfig.PROFILE_TYPE_TAG, profileType);
-
-                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        ProfileActivity.this,
-                        new Pair<View, String>(img, "transition_image")
-                 );
-
-                ActivityCompat.startActivity(ProfileActivity.this,
-                                                intent,
-                                                options.toBundle());
-            }
-        });
-
-        if( ! (profileType == AppConfig.ProfileType.LOGGED_USER)) {
-
-            progress = (LinearLayout) findViewById(R.id.progress);
-
-            if(profileType == AppConfig.ProfileType.NEW_CONTACT){
-                
-                // Se è un nuovo utente si inizializza il fab button
-                fab = (FloatingActionButton)findViewById(R.id.fab);
-                fab.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (user.getIdUser() != 0) {
-
-                            Bundle values = new Bundle();
-
-                            values.putInt(SQLiteHandler.KEY_USER_ID,        user.getIdUser());
-                            values.putString(SQLiteHandler.KEY_NAME,        user.getName());
-                            values.putString(SQLiteHandler.KEY_COUNTRY,     user.getCountry());
-                            values.putString(SQLiteHandler.KEY_JOB,         user.getJob());
-                            values.putString(SQLiteHandler.KEY_VISITED,     user.getVisited());
-                            values.putString(SQLiteHandler.KEY_DESCRIPTION, user.getDescription());
-                            values.putInt(SQLiteHandler.KEY_BYEAR,          user.getBirthYear());
-                            values.putString(SQLiteHandler.KEY_THUMBNAIL,   user.getThumbnail());
-
-                            Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
-                            intent.putExtra("user",         values);
-                            intent.putExtra("isNewChat",    true);
-
-                            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                                    // the context of the activity
-                                    ProfileActivity.this,
-
-                                    // For each shared element, add to this method a new Pair item,
-                                    // which contains the reference of the view we are transitioning *from*,
-                                    // and the value of the transitionName attribute
-                                    new Pair<View, String>(txvName,     "transition_name"),
-                                    new Pair<View, String>(txvCountry,  "transition_country"),
-                                    new Pair<View, String>(img,         "transition_image")
-                            );
-
-                            ActivityCompat.startActivity(ProfileActivity.this,
-                                                            intent,
-                                                            options.toBundle());
-                        }
-                    }
-                });
-            }
-        }
-    }
-
     /*
      * Metodo che effettua la richiesta httppost al server richiedendo i dettagli dell'utente attualmente visualizzato
      */
     public void getUserDetails(final int idUser, final String image){
 
         isUserDetailsChecked = true;
+
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_DETAILS, new Response.Listener<String>() {
 
@@ -269,7 +283,8 @@ public class ProfileActivity extends AppCompatActivity {
                                                     jObj.getString(SQLiteHandler.KEY_THUMBNAIL),
                                                     jObj.getInt(SQLiteHandler.KEY_BYEAR));
 
-                        db.updateDetails(user);  // Se aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
+                        // Si aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
+                        db.updateDetails(user);
                         showDetails();
 
                     }
@@ -285,8 +300,8 @@ public class ProfileActivity extends AppCompatActivity {
             protected Map<String, String> getParams() {
 
                 Map<String, String> params = new HashMap<String, String>();
-                params.put(AppConfig.TAG,               AppConfig.GET_DETAILS_TAG);
-                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(idUser));
+                params.put(AppConfig.TAG, AppConfig.GET_DETAILS_TAG);
+                params.put(SQLiteHandler.KEY_USER_ID, String.valueOf(idUser));
                 return params;
             }
         };
@@ -320,13 +335,16 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+
         switch (id) {
             case android.R.id.home:
+
                 super.onOptionsItemSelected(item);
                 this.finish();
                 Utility.startActivityTransition(ProfileActivity.this, AppConfig.ACTIVITY_CLOSING);
                 break;
             case R.id.edit:
+
                 super.onOptionsItemSelected(item);
                 Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
                 intent.putExtra(AppConfig.IS_FIRST_EDIT_TAG,false);

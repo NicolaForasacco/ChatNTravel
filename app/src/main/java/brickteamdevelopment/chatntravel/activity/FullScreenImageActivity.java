@@ -45,13 +45,15 @@ public class FullScreenImageActivity  extends AppCompatActivity {
         fullImage                           =   (ImageView)findViewById(R.id.full_image);
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
+
+            // se l'utente da visualizzare è quello loggato
             (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
             user = db.getUserDetails(session.loggedUser());
         }else {
 
-            // Se l'utente da visualizzare non è quello loggato
+            // se l'utente da visualizzare non è quello loggato
             int idUser  =   getIntent().getExtras().getInt(SQLiteHandler.KEY_USER_ID);
-              // Si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
+            // si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
             user        =   db.getUserDetails(idUser);
         }
 
@@ -60,11 +62,15 @@ public class FullScreenImageActivity  extends AppCompatActivity {
             showImage();
     }
 
+    /*
+     * Metodo che mostra l'immagine dell'utente
+     */
     public void showImage(){
        if(user.imageIsNotNull()){
            fullImage.setVisibility(View.VISIBLE);
            fullImage.setImageBitmap(Utility.getBitmap(user.getImage()));
        }else {
+           // nel caso in cui non sia presente l'immagine dell'utente si mostra la sua thumbnail
            if(user.thumbnailIsNotNull()){
                fullImage.setVisibility(View.VISIBLE);
                fullImage.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
@@ -72,6 +78,9 @@ public class FullScreenImageActivity  extends AppCompatActivity {
        }
     }
 
+    /*
+     * Metodo che effettua la richiesta httppost al server per ottenere l'immagine richiesta
+     */
     public void getUserImage(final int idUser){
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
@@ -89,7 +98,9 @@ public class FullScreenImageActivity  extends AppCompatActivity {
 
                         String image = jObj.getString(SQLiteHandler.KEY_IMAGE);
                         user.setImage(image);
-                        db.updateUserImage(idUser,image);  // Se aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
+
+                        // Si aggiornano i dati dell'utente nel db locale(ovviamente solo se l'utente è già presnte e quindi solo se si è già creata una chat per questo utente)
+                        db.updateUserImage(idUser,image);
                         showImage();
 
                     }
@@ -105,8 +116,8 @@ public class FullScreenImageActivity  extends AppCompatActivity {
             protected Map<String, String> getParams() {
 
                 Map<String, String> params = new HashMap<String, String>();
-                params.put(AppConfig.TAG,               AppConfig.GET_IMAGE_TAG);
-                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(idUser));
+                params.put(AppConfig.TAG, AppConfig.GET_IMAGE_TAG);
+                params.put(SQLiteHandler.KEY_USER_ID, String.valueOf(idUser));
                 return params;
             }
         };

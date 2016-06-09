@@ -33,5 +33,4 @@ public class AppConfig {
         KNOWN_CONTACT,
         LOGGED_USER
     }
-
 }
