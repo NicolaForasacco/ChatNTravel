@@ -4,9 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -24,14 +22,14 @@ import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class LoginActivity extends AppCompatActivity {
 
     private ProgressDialogManager   dialog;
-    private SessionManager          session;
+    private PreferencesManager      pref;
     private SQLiteHandler           db;
 
     @Override
@@ -49,7 +47,7 @@ public class LoginActivity extends AppCompatActivity {
 
         dialog  =   new ProgressDialogManager(LoginActivity.this);
         db      =   new SQLiteHandler(getApplicationContext());
-        session =   new SessionManager(getApplicationContext());
+        pref =   new PreferencesManager(getApplicationContext());
 
         findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -100,7 +98,7 @@ public class LoginActivity extends AppCompatActivity {
 
 
                         db.updateDetails(userItem);
-                        session.setLogin(userItem.getIdUser(), true);
+                        pref.setLogin(userItem.getIdUser(), true);
 
                         //viene aggiunto l'utente al db
                         db.addUser(userItem.getIdUser(),

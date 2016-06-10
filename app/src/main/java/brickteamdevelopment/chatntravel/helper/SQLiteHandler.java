@@ -25,8 +25,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ChatNTravelDB";
 
-    //region Key_and_tables
-
     private static final String USERS_TABLE           = "users";
     private static final String MESSAGES_TABLE        = "messages";
     private static final String CHAT_TABLE            = "chats";
@@ -44,7 +42,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     public  static final String KEY_VISITED           = "visited";
     public  static final String KEY_COUNTRY           = "country";
 
-    public static final String KEY_MESSAGE_ID         = "mid";
+    public  static final String KEY_MESSAGE_ID        = "mid";
     public  static final String KEY_MESSAGE_TEXT      = "text";
     public  static final String KEY_SENDED_AT         = "sendedAt";
     public  static final String KEY_SENDER            = "idSender";
@@ -53,9 +51,6 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     public  static final String KEY_RECIPIENT         = "idRecipient";
     private static final String KEY_LAST_MESSAGE      = "lastMessage";
     private static final String KEY_LAST_MESSAGE_DATE = "lastSendedAt";
-
-
-    //endregion
 
     public SQLiteHandler(Context context) {
         super(context, 
@@ -155,6 +150,9 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         return exist;
     }
 
+    /*
+     * Metodo per aggiungere un utente al db e le sue informazione di base
+     */
     public void addUser(int idUsers, String name, String email) {
 
         SQLiteDatabase db   =   getWritableDatabase();
@@ -170,6 +168,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
         if(cursor.getCount() <= 0) {
 
+            // se non ci sono utenti con la stessa mail
             ContentValues values = new ContentValues();
             
             values.put(KEY_USER_ID,     idUsers);
@@ -198,8 +197,9 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                                     
         cursor.moveToFirst();
 
-        if(cursor.getCount() > 0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
+        if(cursor.getCount() > 0) {
 
+            // solo se è già presente un utente nel db si aggiornano i relativi dettagli
             values.put(KEY_NAME, user.getName());
             values.put(KEY_DESCRIPTION, user.getDescription());
             values.put(KEY_JOB,         user.getJob());
@@ -233,8 +233,9 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                                                 });
         cursor.moveToFirst();
 
-        if(cursor.getCount() > 0) {    // Solo se è già presente un utente nel db si aggiornano i relativi dettagli
+        if(cursor.getCount() > 0) {
 
+            // Solo se è già presente un utente nel db si aggiornano la relativa imamgine
             values.put(KEY_IMAGE, image);
                         
             db.update(USERS_TABLE,
@@ -265,9 +266,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         if(cursor.getCount() > 0) {
 
             UserItem user = new UserItem();
-            user.setName(cursor.getString(cursor.getColumnIndex(
-                                                                KEY_NAME
-                                                                )));
+            user.setName(cursor.getString(cursor.getColumnIndex(        KEY_NAME)));
             user.setIdUser(idUser);
             user.setBirthYear(cursor.getInt(cursor.getColumnIndex(      KEY_BYEAR)));
             user.setVisited(cursor.getString(cursor.getColumnIndex(     KEY_VISITED)));
@@ -310,7 +309,10 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
         db.close();
     }
- 
+
+    /*
+     * Metodo che permette di aggiornare la chat con ultimo messaggio e la relativa data di ricezione/invio
+     */
     public void updateChat(int idChat, String lastMessage, String date){
         SQLiteDatabase db       = getWritableDatabase();
         ContentValues values    = new ContentValues();
@@ -328,7 +330,13 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         db.close();
     }
 
+    /*
+     * Metodo che si occupa di:
+     * creare un utente e una chat per il destinatario se non presente
+     * inserire il messaggio nel DB
+    */
     public int insertMessage(int idSender, UserItem recipient, String message, String date){
+
         SQLiteDatabase db   =   getWritableDatabase();
         String query        =   "SELECT * FROM "
                                     + USERS_TABLE
@@ -341,13 +349,17 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                                             });
         cursor.moveToFirst();
 
-        if(cursor.getCount() <= 0) {  //Se non è presente l'utente nel db
-            addUser(recipient.getIdUser(), 
+        if(cursor.getCount() <= 0) {
+
+            // se non è presente l'utente nel db
+            addUser(recipient.getIdUser(),
                     recipient.getName(), 
                     recipient.getEmail());
                     
             updateDetails(recipient);
-            createChat(recipient.getIdUser(), message);  //Si crea una chat il cui destinatario è l'utente in questione
+
+            // si crea una chat il cui destinatario è l'utente in questione
+            createChat(recipient.getIdUser(), message);
         }
 
         int lastMessageId = insertMessage(idSender,
@@ -361,6 +373,9 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         return lastMessageId;
     }
 
+    /*
+     * Metodo che inserisce nel db il messaggio passato come parametro
+     */
     public int insertMessage(int idSender, int chatId, String message, String date){
 
         SQLiteDatabase db       =   getWritableDatabase();

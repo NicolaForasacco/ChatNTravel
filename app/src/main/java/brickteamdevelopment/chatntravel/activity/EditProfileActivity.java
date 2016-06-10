@@ -4,29 +4,18 @@ import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.Matrix;
-import android.graphics.Paint;
-import android.media.ExifInterface;
-import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
-import android.util.Base64;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.volley.Request;
@@ -38,8 +27,6 @@ import com.android.volley.toolbox.StringRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -52,7 +39,7 @@ import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
@@ -60,14 +47,13 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 public class EditProfileActivity extends AppCompatActivity {
 
     private SQLiteHandler           db;
-    private SessionManager          session;
+    private PreferencesManager      pref;
     private UserItem                user;
-    private Toolbar                 toolbar;
-    private ImageView               imgView;
     private ProgressDialogManager   dialog;
-
     private boolean                 isFirstEdit;
 
+    private Toolbar                 toolbar;
+    private ImageView               imgv_image;
     private EditText                edt_name,
                                     edt_description,
                                     edt_job,
@@ -89,9 +75,9 @@ public class EditProfileActivity extends AppCompatActivity {
         isFirstEdit         =   getIntent().getExtras().getBoolean(AppConfig.IS_FIRST_EDIT_TAG,false);
 
         db                  =   new SQLiteHandler(getApplicationContext());
-        session             =   new SessionManager(getApplicationContext());
+        pref =   new PreferencesManager(getApplicationContext());
         dialog              =   new ProgressDialogManager(EditProfileActivity.this);
-        int idUser          =   session.loggedUser();
+        int idUser          =   pref.loggedUser();
         user                =   db.getUserDetails(idUser);
 
         toolbar             =   (Toolbar)findViewById(R.id.toolbar);
@@ -108,7 +94,7 @@ public class EditProfileActivity extends AppCompatActivity {
         edt_description         =   (EditText)findViewById(R.id.description);
         edt_job                 =   (EditText)findViewById(R.id.job);
         edt_visited             =   (EditText)findViewById(R.id.visited);
-        imgView                 =   (ImageView)findViewById(R.id.image);
+        imgv_image =   (ImageView)findViewById(R.id.image);
         spinner_nation          =   (Spinner)findViewById(R.id.spinner_country);;
         spinner_year            =   (Spinner)findViewById(R.id.spinner_birth);
 
@@ -139,7 +125,7 @@ public class EditProfileActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        imgView.setOnClickListener(new View.OnClickListener() {
+        imgv_image.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 loadImagefromGallery();
@@ -166,7 +152,7 @@ public class EditProfileActivity extends AppCompatActivity {
             spinner_year.setSelection(spinnerBirthAdapter.getElementPosition(String.valueOf(user.getBirthYear())));
 
         if(user.imageIsNotNull())
-            imgView.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+            imgv_image.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
     }
 
     private static int RESULT_LOAD_IMG = 1;
@@ -199,7 +185,7 @@ public class EditProfileActivity extends AppCompatActivity {
 
                 user.setImage(Utility.getImageStringFromScaledBitmap(scaledBitmap));
                 user.setThumbnail(Utility.getThumbnailStringFromScaledBitmap(scaledBitmap));
-                imgView.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+                imgv_image.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
 
             } else {
                 Toast.makeText(this, "You haven't picked Image", Toast.LENGTH_LONG).show();

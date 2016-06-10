@@ -48,7 +48,7 @@ import brickteamdevelopment.chatntravel.gcm.GcmIntentService;
 import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
@@ -57,26 +57,26 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 public class MainActivity extends AppCompatActivity implements ChatListAdapter.OnItemClickListener,ProfilesListAdapter.OnItemClickListener {
 
     private SQLiteHandler                       db;
-    private SessionManager                      pref;
-
-    private android.support.v7.widget.Toolbar   toolbar;
+    private PreferencesManager                  pref;
     private ChatListAdapter                     chatListAdapter;
     private ProfilesListAdapter                 profileListAdapter;
-    private FloatingActionButton                fabBtn;
     private Boolean                             isUserSearching = false;
-    private LinearLayout                        progress;
-    private RelativeLayout                      lytSearch;
-    private EditText                            edtSearch;
 
-    private RecyclerView                        chatList,
-                                                profileList;
+    private android.support.v7.widget.Toolbar   toolbar;
+    private FloatingActionButton                fab;
+    private LinearLayout                        lyt_progress;
+    private RelativeLayout                      lyt_search;
+    private EditText                            edt_search;
+
+    private RecyclerView                        rv_chats,
+                                                rv_profiles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        pref = new SessionManager(getApplicationContext());
+        pref = new PreferencesManager(getApplicationContext());
         if( ! pref.isLoggedIn()){
             //se nessun utente è loggato
             startActivity(new Intent(getApplicationContext(), SignUpActivity.class));
@@ -94,15 +94,15 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     private void componentInit(){
 
         toolbar     =   (Toolbar)findViewById(R.id.toolbar);
-        progress    =   (LinearLayout)findViewById(R.id.progress);
-        lytSearch   =   (RelativeLayout)findViewById(R.id.search_layout);
-        fabBtn      =   (FloatingActionButton)findViewById(R.id.fabBtn);
+        lyt_progress =   (LinearLayout)findViewById(R.id.progress);
+        lyt_search =   (RelativeLayout)findViewById(R.id.search_layout);
+        fab =   (FloatingActionButton)findViewById(R.id.fabBtn);
 
         setSupportActionBar(toolbar);
         toolbar.setTitle(R.string.app_name);
 
         //fab per mostrare la barra di ricerca
-        fabBtn.setOnClickListener(new View.OnClickListener() {
+        fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showSearchElements();
@@ -122,13 +122,13 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         isUserSearching = true;
 
-        fabBtn.setVisibility(View.INVISIBLE);
-        lytSearch.setVisibility(View.VISIBLE);
+        fab.setVisibility(View.INVISIBLE);
+        lyt_search.setVisibility(View.VISIBLE);
 
         this.showProfileList();
 
-        edtSearch = (EditText)findViewById(R.id.edt_search);
-        edtSearch.addTextChangedListener(new TextWatcher() {
+        edt_search = (EditText)findViewById(R.id.edt_search);
+        edt_search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s,
                                           int start,
@@ -139,11 +139,11 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             public void onTextChanged(CharSequence s, int start, int before, int count) {
             
                 //  nel caso in cui il testo cambi e non sia vuoto inizia la ricerca
-                chatList.setVisibility(View.INVISIBLE);
+                rv_chats.setVisibility(View.INVISIBLE);
                 if (s.length() != 0) {
 
-                    progress.setVisibility(View.VISIBLE);
-                    search(edtSearch.getText().toString());
+                    lyt_progress.setVisibility(View.VISIBLE);
+                    search(edt_search.getText().toString());
                 }else {
 
                     //il testo è vuoto quindi si mostra una lista vuota
@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             @Override
             public void onClick(View v) {
                 hideSearchElements();
-                edtSearch.setText("");
+                edt_search.setText("");
             }
         });
     }
@@ -170,9 +170,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
             showChatList();
 
-            lytSearch.setVisibility(View.INVISIBLE);
-            progress.setVisibility(View.GONE);
-            fabBtn.setVisibility(View.VISIBLE);
+            lyt_search.setVisibility(View.INVISIBLE);
+            lyt_progress.setVisibility(View.GONE);
+            fab.setVisibility(View.VISIBLE);
 
             isUserSearching = false;
         }
@@ -184,16 +184,16 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showChatList(){
 
-        chatList            =   (RecyclerView)findViewById(R.id.chat_list);
+        rv_chats =   (RecyclerView)findViewById(R.id.chat_list);
         chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
                                                     db.getChatList(),
                                                     R.layout.user_row_layout);
 
         chatListAdapter.setOnItemCLickListener(this);
 
-        chatList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
-        chatList.setAdapter(chatListAdapter);
-        chatList.setVisibility(View.VISIBLE);
+        rv_chats.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
+        rv_chats.setAdapter(chatListAdapter);
+        rv_chats.setVisibility(View.VISIBLE);
     }
 
     /*
@@ -201,16 +201,16 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showProfileList(){
 
-        profileList         =   (RecyclerView)findViewById(R.id.chat_list);
+        rv_profiles =   (RecyclerView)findViewById(R.id.chat_list);
         profileListAdapter  =   new ProfilesListAdapter(getApplicationContext(),
                                                         Collections.EMPTY_LIST,
                                                         R.layout.user_row_layout);
 
         profileListAdapter.setOnItemCLickListener(this);
 
-        profileList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
-        profileList.setAdapter(profileListAdapter);
-        profileList.setVisibility(View.VISIBLE);
+        rv_profiles.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
+        rv_profiles.setAdapter(profileListAdapter);
+        rv_profiles.setVisibility(View.VISIBLE);
     }
 
     /*
@@ -229,7 +229,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                     // si controlla che la stringa ricercata sia la stessa di quella presente nella barra di ricerca
                     // questo per evitare che le response a ricerche precedenti all'utlima effettuata non vengano mostrate
-                    if(strToSearch.compareTo(edtSearch.getText().toString())==0){
+                    if(strToSearch.compareTo(edt_search.getText().toString())==0){
 
                         JSONObject jObj =   new JSONObject(response);
                         boolean error   =   jObj.getBoolean("error");
@@ -252,20 +252,20 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                             }
 
                             profileListAdapter.notifyDataSetChanged();
-                            progress.setVisibility(View.GONE);
-                            profileList.setVisibility(View.VISIBLE);
+                            lyt_progress.setVisibility(View.GONE);
+                            rv_profiles.setVisibility(View.VISIBLE);
 
                             if(profileListAdapter.data.size() < 1)
                                 ToastManager.handleToast(getApplicationContext(), "No matching result");
 
                         } else {
-                            progress.setVisibility(View.GONE);
+                            lyt_progress.setVisibility(View.GONE);
                                 ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
                         }
                     }else{
 
                         //non viene mostrato il risultato della  ricerca quindi si mostrano i risultati dell'ultima ricerca
-                        progress.setVisibility(View.GONE);
+                        lyt_progress.setVisibility(View.GONE);
                     }
                 } catch (JSONException e) {}
             }
@@ -273,8 +273,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             @Override
             public void onErrorResponse(VolleyError error) {
 
-                progress.setVisibility(View.GONE);
-                profileList.setVisibility(View.VISIBLE);
+                lyt_progress.setVisibility(View.GONE);
+                rv_profiles.setVisibility(View.VISIBLE);
                 ToastManager.handleVolleyToast(getApplicationContext(), error);
             }
         }) {

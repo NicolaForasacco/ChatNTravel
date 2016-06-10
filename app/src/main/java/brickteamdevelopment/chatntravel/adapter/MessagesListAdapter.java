@@ -118,7 +118,6 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
         return holder.itemView;
     }*/
 
-
     @Override
     public int getItemCount() {
         return data.size();

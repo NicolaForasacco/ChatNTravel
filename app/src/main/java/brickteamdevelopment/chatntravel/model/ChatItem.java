@@ -2,11 +2,11 @@ package brickteamdevelopment.chatntravel.model;
 
 public class ChatItem {
 
-    private int idRecipient;
-    private String lastMessage;
-    private String lastSendedAt;
-    private String thumbnail;
-    private String recipientName;
+    private int     idRecipient;
+    private String  lastMessage,
+                    lastSendedAt,
+                    thumbnail,
+                    recipientName;
 
     public ChatItem(){}
 
@@ -42,6 +42,7 @@ public class ChatItem {
     public String getRecipientName() {
         return recipientName;
     }
+
     //endregion
 
     //region Setters
@@ -73,9 +74,8 @@ public class ChatItem {
     //region Property check
 
     /*
-    * Metodi che controllano la validità delle property
-    *
-    * */
+     * Metodi che controllano la validità delle property
+     */
 
     public Boolean thumbnailIsNotNull(){ return isStringValid(thumbnail); }
 

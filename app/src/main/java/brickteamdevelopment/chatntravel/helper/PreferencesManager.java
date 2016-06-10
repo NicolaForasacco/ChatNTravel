@@ -3,9 +3,9 @@ package brickteamdevelopment.chatntravel.helper;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-public class SessionManager {
+public class PreferencesManager {
 
-    private static String TAG = SessionManager.class.getSimpleName();
+    private static String TAG = PreferencesManager.class.getSimpleName();
 
     SharedPreferences           pref;
     SharedPreferences.Editor    editor;
@@ -17,7 +17,7 @@ public class SessionManager {
     private static final String KEY_USER_ID        = "uid";
     private static final String KEY_IS_LOGGEDIN    = "isLoggedIn";
 
-    public SessionManager(Context context) {
+    public PreferencesManager(Context context) {
         this._context    = context;
         pref             = _context.getSharedPreferences(PREF_NAME, PRIVATE_MODE);
         editor           = pref.edit();

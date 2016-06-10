@@ -7,16 +7,17 @@ import java.util.Calendar;
 
 public class UserItem implements Parcelable {
 
-    private int idUser;
-    private String name;
-    private String country;
-    private String description;
-    private String job;
-    private int birthYear;
-    private String visited;
-    private String image;
-    private String thumbnail;
-    private String email;
+    private int     idUser,
+                    birthYear;
+
+    private String  name,
+                    country,
+                    description,
+                    job,
+                    visited,
+                    image,
+                    thumbnail,
+                    email;
 
     protected UserItem(Parcel in) {
         idUser = in.readInt();
@@ -142,11 +143,6 @@ public class UserItem implements Parcelable {
     //endregion
 
     //region Property check
-
-    /*
-    * Metodi che controllano la validità delle property
-    *
-    * */
 
     public Boolean nameIsNotNull(){ return isStringValid(name); }
 

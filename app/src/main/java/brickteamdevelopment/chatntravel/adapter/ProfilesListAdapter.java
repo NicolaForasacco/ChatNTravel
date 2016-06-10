@@ -36,11 +36,6 @@ public class ProfilesListAdapter extends RecyclerView.Adapter<ProfilesListAdapte
         mOnItemCLickListener = onItemClickListener;
     }
 
-    public void delete(int position) {
-        data.remove(position);
-        notifyItemRemoved(position);
-    }
-
     public interface OnItemClickListener {
         public void onItemClick(View view, int position);
         public void onLongItemClick(View view, int position);

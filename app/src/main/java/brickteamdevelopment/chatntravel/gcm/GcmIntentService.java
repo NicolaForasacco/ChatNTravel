@@ -3,9 +3,7 @@ package brickteamdevelopment.chatntravel.gcm;
 import android.app.IntentService;
 import android.content.Intent;
 import android.support.v4.content.LocalBroadcastManager;
-import android.widget.Toast;
 
-import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -22,8 +20,7 @@ import java.util.Map;
 import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
-import brickteamdevelopment.chatntravel.helper.ToastManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 
 public class GcmIntentService extends IntentService {
 
@@ -41,7 +38,6 @@ public class GcmIntentService extends IntentService {
         String key = intent.getStringExtra(KEY);
         switch (key) {
             default:
-                // if key is specified, register with GCM
                 registerGCM();
         }
 
@@ -71,7 +67,7 @@ public class GcmIntentService extends IntentService {
     private void sendRegistrationToServer(final String token) {
 
         final String tag_string_req =   "updateGcmRegId";
-        final int idUser            =   new SessionManager(getApplicationContext()).loggedUser();
+        final int idUser            =   new PreferencesManager(getApplicationContext()).loggedUser();
         if (idUser == 0) {
             //utente non trovato
             return;
@@ -91,8 +87,7 @@ public class GcmIntentService extends IntentService {
                         Intent registrationComplete = new Intent(AppConfig.SENT_TOKEN_TO_SERVER);
                         LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(registrationComplete);
                     }
-                } catch (JSONException e) {
-                }
+                } catch (JSONException e) {}
             }
         }, new Response.ErrorListener() {
 

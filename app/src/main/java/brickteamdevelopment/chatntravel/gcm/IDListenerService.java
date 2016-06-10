@@ -10,14 +10,12 @@ public class  IDListenerService extends InstanceIDListenerService {
     private static final String TAG = IDListenerService.class.getSimpleName();
 
     /**
-     * Called if InstanceID token is updated. This may occur if the security of
-     * the previous token had been compromised. This call is initiated by the
-     * InstanceID provider.
+     * Chiamato se il token instanceId viene aggiornato.
+     * Cioò potrebbe avvenire se la sicurezza del token precedente è stata compromessa
      */
     @Override
     public void onTokenRefresh() {
         Log.e(TAG, "onTokenRefresh");
-        // Fetch updated Instance ID token and notify our app's server of any changes (if applicable).
         Intent intent = new Intent(this, GcmIntentService.class);
         startService(intent);
     }

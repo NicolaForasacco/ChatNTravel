@@ -8,16 +8,13 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import brickteamdevelopment.chatntravel.R;
-import brickteamdevelopment.chatntravel.activity.ChatActivity;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.ChatItem;
-import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyViewHolder> {
 
@@ -26,23 +23,18 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
     private Context                 context;
     private int                     layout_resource;
     private OnItemClickListener     mOnItemCLickListener;
-    private SessionManager          sessionManager;
+    private PreferencesManager      pref;
 
     public ChatListAdapter(Context context, List<ChatItem> data,int layout_resource) {
         this.context            =   context;
         inflater                =   LayoutInflater.from(context);
         this.data               =   data;
         this.layout_resource    =   layout_resource;
-        sessionManager          =   new SessionManager(context);
+        pref =   new PreferencesManager(context);
     }
 
     public void setOnItemCLickListener(OnItemClickListener onItemClickListener){
         mOnItemCLickListener = onItemClickListener;
-    }
-
-    public void delete(int position) {
-        data.remove(position);
-        notifyItemRemoved(position);
     }
 
     public interface OnItemClickListener {
@@ -61,15 +53,6 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
         return holder;
     }
 
-    public void insert(ChatItem u, int p){
-
-        if(data.size() == 0){
-            data = new ArrayList<ChatItem>();
-            data.add(p, u);
-        }else
-            data.add(p, u);
-    }
-
     @Override
     public void onBindViewHolder(MyViewHolder holder, int position) {
 
@@ -79,7 +62,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.MyView
         holder.lastMessage.setText(current.getLastMessage());
         holder.timestap.setText(Utility.getTimeStamp(current.getLastSendedAt()));
 
-        int notNumber = sessionManager.getNotificationNumber(current.getIdRecipient());
+        int notNumber = pref.getNotificationNumber(current.getIdRecipient());
 
         if(notNumber != 0){
             holder.count.setVisibility(View.VISIBLE);
