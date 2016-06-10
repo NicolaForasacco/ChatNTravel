@@ -1,7 +1,5 @@
 package brickteamdevelopment.chatntravel.activity;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.design.widget.FloatingActionButton;
@@ -9,19 +7,14 @@ import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.ActivityOptionsCompat;
 import android.support.v4.util.Pair;
 import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.LinearLayoutCompat;
 import android.support.v7.widget.Toolbar;
-import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewAnimationUtils;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -31,7 +24,6 @@ import com.android.volley.toolbox.StringRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -39,7 +31,7 @@ import brickteamdevelopment.chatntravel.R;
 import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
@@ -49,30 +41,29 @@ public class ProfileActivity extends AppCompatActivity {
 
     private Toolbar                 toolbar;
     private SQLiteHandler           db;
-    private SessionManager          session;
-
-    private ImageView               img;
+    private PreferencesManager      pref;
     private AppConfig.ProfileType   profileType;
-    private LinearLayout            progress;
-    private FloatingActionButton    fab;
     private UserItem                user;
 
     //variabile usata per indicare se è già stata effettuata una richiesta http post per ottenere i dati dell'utente
     private boolean                 isUserDetailsChecked = false;
 
-    private TextView                txvName,
-                                    txvCountry,
-                                    txvJob,
-                                    txvAge,
-                                    txvVisited,
-                                    txvDescription;
+    private LinearLayout            lyt_progress;
+    private FloatingActionButton    fab;
+    private ImageView               imgv_image;
+    private TextView                txv_name,
+                                    txv_country,
+                                    txv_job,
+                                    txv_age,
+                                    txv_visited,
+                                    txv_description;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         db          =   new SQLiteHandler(getApplicationContext());
-        session     =   new SessionManager(getApplicationContext());
+        pref        =   new PreferencesManager(getApplicationContext());
         profileType =   (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
  
         
@@ -93,7 +84,7 @@ public class ProfileActivity extends AppCompatActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
 
         ViewGroup.LayoutParams params   =   findViewById(R.id.lyt_back_image).getLayoutParams();
-        params.height                   =   img.getHeight()/2;
+        params.height                   =   imgv_image.getHeight()/2;
 
         findViewById(R.id.lyt_back_image).setLayoutParams(params);
         super.onWindowFocusChanged(hasFocus);
@@ -116,7 +107,7 @@ public class ProfileActivity extends AppCompatActivity {
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
             // se l'utente è quello loggato allora si ottengono i dettagli dal db locale
-            user = db.getUserDetails(session.loggedUser());
+            user = db.getUserDetails(pref.loggedUser());
             showDetails();
             isUserDetailsChecked = true;
         }else {
@@ -132,7 +123,7 @@ public class ProfileActivity extends AppCompatActivity {
                 // l'utente è completamente nuovo quindi si mostra la progress bar in attesa dell'arrivo dei dettagli dal server
                 user = new UserItem();
                 findViewById(R.id.details_layout).setVisibility(View.INVISIBLE);
-                progress.setVisibility(View.VISIBLE);
+                lyt_progress.setVisibility(View.VISIBLE);
             }
 
             // si effettua una richiesta httppost al server per ottenere i dettagli dell'utente
@@ -142,20 +133,20 @@ public class ProfileActivity extends AppCompatActivity {
 
     public void componentInit(){
 
-        txvName         =   (TextView)findViewById(R.id.name);
-        txvCountry      =   (TextView)findViewById(R.id.country);
-        txvJob          =   (TextView)findViewById(R.id.job);
-        txvDescription  =   (TextView)findViewById(R.id.description);
-        txvAge          =   (TextView)findViewById(R.id.age);
-        txvVisited      =   (TextView)findViewById(R.id.visited);
-        img             =   (ImageView)findViewById(R.id.image);
+        txv_name =   (TextView)findViewById(R.id.name);
+        txv_country =   (TextView)findViewById(R.id.country);
+        txv_job =   (TextView)findViewById(R.id.job);
+        txv_description =   (TextView)findViewById(R.id.description);
+        txv_age =   (TextView)findViewById(R.id.age);
+        txv_visited =   (TextView)findViewById(R.id.visited);
+        imgv_image =   (ImageView)findViewById(R.id.image);
         toolbar         =   (Toolbar) findViewById(R.id.toolbar);
 
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
 
-        img.setOnClickListener(new View.OnClickListener() {
+        imgv_image.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -167,7 +158,7 @@ public class ProfileActivity extends AppCompatActivity {
 
                 ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
                         ProfileActivity.this,
-                        new Pair<View, String>(img, "transition_image")
+                        new Pair<View, String>(imgv_image, "transition_image")
                  );
 
                 ActivityCompat.startActivity(ProfileActivity.this,
@@ -179,7 +170,7 @@ public class ProfileActivity extends AppCompatActivity {
         if( ! (profileType == AppConfig.ProfileType.LOGGED_USER)) {
 
 
-            progress = (LinearLayout) findViewById(R.id.progress);
+            lyt_progress = (LinearLayout) findViewById(R.id.progress);
 
             if(profileType == AppConfig.ProfileType.NEW_CONTACT){
                 
@@ -209,9 +200,9 @@ public class ProfileActivity extends AppCompatActivity {
 
                             ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
                                     ProfileActivity.this,
-                                    new Pair<View, String>(txvName,     "transition_name"),
-                                    new Pair<View, String>(txvCountry,  "transition_country"),
-                                    new Pair<View, String>(img,         "transition_image")
+                                    new Pair<View, String>(txv_name,     "transition_name"),
+                                    new Pair<View, String>(txv_country,  "transition_country"),
+                                    new Pair<View, String>(imgv_image,         "transition_image")
                             );
 
                             ActivityCompat.startActivity(ProfileActivity.this,
@@ -229,27 +220,27 @@ public class ProfileActivity extends AppCompatActivity {
      */
     public void showDetails(){
         if(user.nameIsNotNull())
-            txvName.setText(user.getName());
+            txv_name.setText(user.getName());
 
         if(user.countryIsNotNull())
-            txvCountry.setText(user.getCountry());
+            txv_country.setText(user.getCountry());
 
         if(user.jobIsNotNull())
-            txvJob.setText(user.getJob());
+            txv_job.setText(user.getJob());
 
         if(user.descriptionIsNotNull())
-            txvDescription.setText(user.getDescription());
+            txv_description.setText(user.getDescription());
 
         if(user.birthYearIsValid())
-            txvAge.setText(String.valueOf(user.getYear()));
+            txv_age.setText(String.valueOf(user.getYear()));
 
         if(user.visitedIsNotNull())
-            txvVisited.setText(user.getVisited());
+            txv_visited.setText(user.getVisited());
 
         if(user.thumbnailIsNotNull())
-            img.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+            imgv_image.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
         else
-            img.setImageResource(R.drawable.hoc);
+            imgv_image.setImageResource(R.drawable.hoc);
     }
 
     /*
@@ -265,7 +256,7 @@ public class ProfileActivity extends AppCompatActivity {
             @Override
             public void onResponse(String response) {
 
-                progress.setVisibility(View.GONE);
+                lyt_progress.setVisibility(View.GONE);
                 findViewById(R.id.details_layout).setVisibility(View.VISIBLE);
 
                 try {
@@ -351,7 +342,7 @@ public class ProfileActivity extends AppCompatActivity {
 
                 ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
                         ProfileActivity.this,
-                        new Pair<View, String>(img, "transition_image")
+                        new Pair<View, String>(imgv_image, "transition_image")
                 );
 
                 ActivityCompat.startActivity(ProfileActivity.this,

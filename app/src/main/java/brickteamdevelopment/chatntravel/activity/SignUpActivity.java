@@ -1,16 +1,12 @@
 package brickteamdevelopment.chatntravel.activity;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.support.v4.app.NotificationCompat;
 import android.support.v7.app.AppCompatActivity;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -28,14 +24,14 @@ import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 
 public class SignUpActivity extends AppCompatActivity {
 
-    ProgressDialogManager   dialog;
-    private SQLiteHandler   db;
-    private SessionManager  session;
+    ProgressDialogManager       dialog;
+    private SQLiteHandler       db;
+    private PreferencesManager  pref;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,7 +40,7 @@ public class SignUpActivity extends AppCompatActivity {
 
         dialog  =   new ProgressDialogManager(SignUpActivity.this);
         db      =   new SQLiteHandler(getApplicationContext());
-        session =   new SessionManager(getApplicationContext());
+        pref =   new PreferencesManager(getApplicationContext());
 
         findViewById(R.id.login).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -104,7 +100,7 @@ public class SignUpActivity extends AppCompatActivity {
                         String email    =   user.getString(SQLiteHandler.KEY_EMAIL);
                         
                         //viene impostato nelle sharedpreferences l'id dell'utente
-                        session.setLogin(id, true);
+                        pref.setLogin(id, true);
                         
                         //viene aggiunto l'utente al db
                         db.addUser(id,

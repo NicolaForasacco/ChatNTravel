@@ -1,11 +1,9 @@
 package brickteamdevelopment.chatntravel.activity;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -22,17 +20,17 @@ import brickteamdevelopment.chatntravel.R;
 import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class FullScreenImageActivity  extends AppCompatActivity {
 
-    private SQLiteHandler   db;
-    private SessionManager  session;
-    private UserItem        user;
-    private ImageView       fullImage;
+    private SQLiteHandler       db;
+    private PreferencesManager  pref;
+    private UserItem            user;
+    private ImageView           imgv_image;
 
     @Override
     protected void onCreate( Bundle savedInstanceState) {
@@ -40,15 +38,15 @@ public class FullScreenImageActivity  extends AppCompatActivity {
         setContentView(R.layout.fullscreen_image);
 
         db                                  =   new SQLiteHandler(getApplicationContext());
-        session                             =   new SessionManager(getApplicationContext());
+        pref =   new PreferencesManager(getApplicationContext());
         AppConfig.ProfileType profileType   =   (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
-        fullImage                           =   (ImageView)findViewById(R.id.full_image);
+        imgv_image =   (ImageView)findViewById(R.id.full_image);
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
             // se l'utente da visualizzare è quello loggato
             (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
-            user = db.getUserDetails(session.loggedUser());
+            user = db.getUserDetails(pref.loggedUser());
         }else {
 
             // se l'utente da visualizzare non è quello loggato
@@ -67,13 +65,13 @@ public class FullScreenImageActivity  extends AppCompatActivity {
      */
     public void showImage(){
        if(user.imageIsNotNull()){
-           fullImage.setVisibility(View.VISIBLE);
-           fullImage.setImageBitmap(Utility.getBitmap(user.getImage()));
+           imgv_image.setVisibility(View.VISIBLE);
+           imgv_image.setImageBitmap(Utility.getBitmap(user.getImage()));
        }else {
            // nel caso in cui non sia presente l'immagine dell'utente si mostra la sua thumbnail
            if(user.thumbnailIsNotNull()){
-               fullImage.setVisibility(View.VISIBLE);
-               fullImage.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+               imgv_image.setVisibility(View.VISIBLE);
+               imgv_image.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
            }
        }
     }

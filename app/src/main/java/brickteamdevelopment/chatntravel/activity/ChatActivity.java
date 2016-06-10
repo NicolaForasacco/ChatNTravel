@@ -35,7 +35,7 @@ import brickteamdevelopment.chatntravel.adapter.MessagesListAdapter;
 import brickteamdevelopment.chatntravel.helper.AppConfig;
 import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
-import brickteamdevelopment.chatntravel.helper.SessionManager;
+import brickteamdevelopment.chatntravel.helper.PreferencesManager;
 import brickteamdevelopment.chatntravel.helper.ToastManager;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.MessageItem;
@@ -43,10 +43,9 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 
 public class ChatActivity extends AppCompatActivity implements MessagesListAdapter.OnItemClickListener{
 
-    private SessionManager      pref;
+    private PreferencesManager  pref;
     private Toolbar             toolbar;
     private SQLiteHandler       db;
-    private RecyclerView        messageList;
     private MessagesListAdapter messageListAdapter;
 
     // Indica il destinatario della chat
@@ -55,11 +54,11 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     private int                 idUser,  //indica l'id dell'utente loggato
                                 idChat;
 
+    private RecyclerView        rcv_messages;
+    private ImageView           imgv_chatThumbnail;
     private EditText            edt_message;
     private TextView            txv_name,
                                 txv_country;
-
-    private ImageView           imgView_chatThumbnail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +68,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         Utility.cancelNotification(getApplicationContext());
 
         db          =   new SQLiteHandler(getApplicationContext());
-        pref        =   new SessionManager(getApplicationContext());
+        pref        =   new PreferencesManager(getApplicationContext());
         idUser      =   pref.loggedUser();
         toolbar     =   (Toolbar)findViewById(R.id.toolbar);
 
@@ -118,16 +117,16 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
      */
     private void showMessageList(){
 
-        messageList         =   (RecyclerView)findViewById(R.id.recyclerView_messages_list);
+        rcv_messages =   (RecyclerView)findViewById(R.id.recyclerView_messages_list);
         messageListAdapter  =   new MessagesListAdapter(getApplicationContext(), db.getChatMessages(idChat));
 
         messageListAdapter.setOnItemCLickListener(this);
 
-        messageList.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
-        messageList.setAdapter(messageListAdapter);
+        rcv_messages.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
+        rcv_messages.setAdapter(messageListAdapter);
 
         if(messageListAdapter.getItemCount() > 0)
-            messageList.scrollToPosition(messageListAdapter.getItemCount() - 1);
+            rcv_messages.scrollToPosition(messageListAdapter.getItemCount() - 1);
     }
 
     /*
@@ -139,9 +138,9 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         txv_country.setText(user.getCountry());
 
         if(user.thumbnailIsNotNull())
-            imgView_chatThumbnail.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
+            imgv_chatThumbnail.setImageBitmap(Utility.getBitmap(user.getThumbnail()));
         else
-            imgView_chatThumbnail.setImageResource(R.drawable.hoc);
+            imgv_chatThumbnail.setImageResource(R.drawable.hoc);
     }
 
     private void componentInit(){
@@ -149,7 +148,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         edt_message             =   (EditText)findViewById(R.id.message);
         txv_name                =   (TextView)findViewById(R.id.name);
         txv_country             =   (TextView)findViewById(R.id.country);
-        imgView_chatThumbnail   =   (ImageView)findViewById(R.id.chat_img);
+        imgv_chatThumbnail =   (ImageView)findViewById(R.id.chat_img);
 
         findViewById(R.id.chat_info).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -178,7 +177,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     SimpleDateFormat sdf    =   new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
                     String strDate          =   sdf.format(Calendar.getInstance().getTime());
 
-                    int lastMessageId           =   db.insertMessage(idUser,
+                    int lastMessageId       =   db.insertMessage(idUser,
                                                                     user,
                                                                     message,
                                                                     strDate);
@@ -192,7 +191,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
                     messageListAdapter.insert(messageItem);
                     messageListAdapter.notifyDataSetChanged();
-                    messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+                    rcv_messages.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
 
                     sendMessage(messageItem);
                 }
@@ -343,7 +342,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
             // si richiede all'adapter l'aggiornamento della lista visualizzata dei messaggi
             messageListAdapter.data = db.getChatMessages(idChat);
             messageListAdapter.notifyDataSetChanged();
-            messageList.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+            rcv_messages.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
         }
     };
 
