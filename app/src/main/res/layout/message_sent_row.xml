@@ -26,7 +26,7 @@
             android:background="@drawable/user_message_backgound">
 
             <TextView
-                android:id="@+id/textView_messageText"
+                android:id="@+id/messageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="16dp"
@@ -49,7 +49,7 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/textView_messageTime"
+        android:id="@+id/messageTime"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"

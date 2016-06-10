@@ -75,12 +75,13 @@ public class EditProfileActivity extends AppCompatActivity {
         isFirstEdit         =   getIntent().getExtras().getBoolean(AppConfig.IS_FIRST_EDIT_TAG,false);
 
         db                  =   new SQLiteHandler(getApplicationContext());
-        pref =   new PreferencesManager(getApplicationContext());
+        pref                =   new PreferencesManager(getApplicationContext());
         dialog              =   new ProgressDialogManager(EditProfileActivity.this);
         int idUser          =   pref.loggedUser();
         user                =   db.getUserDetails(idUser);
 
         toolbar             =   (Toolbar)findViewById(R.id.toolbar);
+
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
@@ -94,9 +95,9 @@ public class EditProfileActivity extends AppCompatActivity {
         edt_description         =   (EditText)findViewById(R.id.description);
         edt_job                 =   (EditText)findViewById(R.id.job);
         edt_visited             =   (EditText)findViewById(R.id.visited);
-        imgv_image =   (ImageView)findViewById(R.id.image);
-        spinner_nation          =   (Spinner)findViewById(R.id.spinner_country);;
-        spinner_year            =   (Spinner)findViewById(R.id.spinner_birth);
+        imgv_image              =   (ImageView)findViewById(R.id.image);
+        spinner_nation          =   (Spinner)findViewById(R.id.spinnerCountry);;
+        spinner_year            =   (Spinner)findViewById(R.id.spinnerBirth);
 
         spinnerNationAdapter    =   new StringSpinnerAdapter(getApplicationContext());
         spinnerBirthAdapter     =   new StringSpinnerAdapter(getApplicationContext());

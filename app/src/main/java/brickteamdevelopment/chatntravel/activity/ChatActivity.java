@@ -117,7 +117,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
      */
     private void showMessageList(){
 
-        rcv_messages =   (RecyclerView)findViewById(R.id.recyclerView_messages_list);
+        rcv_messages =   (RecyclerView)findViewById(R.id.messagesList);
         messageListAdapter  =   new MessagesListAdapter(getApplicationContext(), db.getChatMessages(idChat));
 
         messageListAdapter.setOnItemCLickListener(this);
@@ -148,9 +148,9 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         edt_message             =   (EditText)findViewById(R.id.message);
         txv_name                =   (TextView)findViewById(R.id.name);
         txv_country             =   (TextView)findViewById(R.id.country);
-        imgv_chatThumbnail =   (ImageView)findViewById(R.id.chat_img);
+        imgv_chatThumbnail =   (ImageView)findViewById(R.id.image);
 
-        findViewById(R.id.chat_info).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.lytChatInfo).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -268,7 +268,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     /*
      * Metodo che effettua una richiesta http post al server per ottenere gli ultimi dettagli dell'utente destinatario della chat
      */
-    public void getUserDetails(){
+    public void getUserDetails(final int idUser){
 
         StringRequest strReq = new StringRequest(Request.Method.POST,
                 AppConfig.URL_DETAILS, new Response.Listener<String>() {
@@ -327,7 +327,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         Utility.cancelNotification(getApplicationContext());
 
         showChatDetails();
-        getUserDetails();
+        getUserDetails(user.getIdUser());
 
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter("message"));
     }

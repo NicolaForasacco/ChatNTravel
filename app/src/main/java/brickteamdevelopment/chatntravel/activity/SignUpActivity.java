@@ -50,7 +50,7 @@ public class SignUpActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.signUp).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String password         =   ((EditText)findViewById(R.id.pwd)).getText().toString();

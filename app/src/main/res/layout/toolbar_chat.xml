@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="?attr/actionBarSize"
-
-android:transitionName="transition_chat"
+    android:transitionName="transition_chat"
     app:theme="@style/ActionBar"
     app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -14,7 +13,7 @@ android:transitionName="transition_chat"
     <LinearLayout
 
         android:background="@drawable/ripple"
-        android:id="@+id/chat_info"
+        android:id="@+id/lytChatInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
@@ -22,7 +21,7 @@ android:transitionName="transition_chat"
         android:padding="3dp">
 
         <ImageView
-            android:id="@+id/chat_img"
+            android:id="@+id/image"
             android:layout_width="50dp"
             android:layout_height="50dp"
             android:layout_gravity="center"

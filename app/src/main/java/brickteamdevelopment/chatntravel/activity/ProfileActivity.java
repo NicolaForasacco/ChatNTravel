@@ -83,10 +83,10 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
 
-        ViewGroup.LayoutParams params   =   findViewById(R.id.lyt_back_image).getLayoutParams();
+        ViewGroup.LayoutParams params   =   findViewById(R.id.backImage).getLayoutParams();
         params.height                   =   imgv_image.getHeight()/2;
 
-        findViewById(R.id.lyt_back_image).setLayoutParams(params);
+        findViewById(R.id.backImage).setLayoutParams(params);
         super.onWindowFocusChanged(hasFocus);
     }
 
@@ -106,6 +106,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
+            int abc = pref.loggedUser();
             // se l'utente è quello loggato allora si ottengono i dettagli dal db locale
             user = db.getUserDetails(pref.loggedUser());
             showDetails();
@@ -198,16 +199,9 @@ public class ProfileActivity extends AppCompatActivity {
                             // si indica che si tratta di una nuova chat
                             intent.putExtra(AppConfig.IS_NEW_CHAT, true);
 
-                            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                                    ProfileActivity.this,
-                                    new Pair<View, String>(txv_name,     "transition_name"),
-                                    new Pair<View, String>(txv_country,  "transition_country"),
-                                    new Pair<View, String>(imgv_image,         "transition_image")
-                            );
+                            startActivity(intent);
 
-                            ActivityCompat.startActivity(ProfileActivity.this,
-                                                            intent,
-                                                            options.toBundle());
+                            Utility.startActivityTransition(ProfileActivity.this,true);
                         }
                     }
                 });
@@ -340,15 +334,9 @@ public class ProfileActivity extends AppCompatActivity {
                 Intent intent = new Intent(getApplicationContext(), EditProfileActivity.class);
                 intent.putExtra(AppConfig.IS_FIRST_EDIT_TAG,false);
 
-                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        ProfileActivity.this,
-                        new Pair<View, String>(imgv_image, "transition_image")
-                );
+                startActivity(intent);
 
-                ActivityCompat.startActivity(ProfileActivity.this,
-                                                intent,
-                                                options.toBundle());
-                break;
+                Utility.startActivityTransition(ProfileActivity.this,true);
         }
         return true;
     }

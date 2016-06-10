@@ -37,7 +37,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.login_layout);
 
-        findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.signUp).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(getApplicationContext(), SignUpActivity.class));
@@ -49,7 +49,7 @@ public class LoginActivity extends AppCompatActivity {
         db      =   new SQLiteHandler(getApplicationContext());
         pref =   new PreferencesManager(getApplicationContext());
 
-        findViewById(R.id.sign_up).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.signUp).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(getApplicationContext(), LoginActivity.class));

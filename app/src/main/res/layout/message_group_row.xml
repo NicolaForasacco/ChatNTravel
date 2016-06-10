@@ -5,8 +5,6 @@
     android:padding="3dp"
     android:weightSum="7">
 
-
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_weight="6"
@@ -24,22 +22,21 @@
             android:background="@drawable/message_background">
 
             <TextView
-                android:id="@+id/textView_messageText"
+                android:id="@+id/messageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="16dp"
                 android:paddingRight="5dp"
                 android:paddingLeft="5dp"
                 android:padding="2dp"
-                android:textColor="@color/black"
-                android:text="Ciao, che bello sentirti, perchè no?"/>
+                android:textColor="@color/black"/>
 
         </LinearLayout>
 
     </LinearLayout>
 
     <TextView
-        android:id="@+id/textView_messageTime"
+        android:id="@+id/messageTime"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
@@ -49,7 +46,5 @@
         android:gravity="center"
         android:textColor="@color/colorDivider"
         android:text="0:00"/>
-
-
 
 </LinearLayout>

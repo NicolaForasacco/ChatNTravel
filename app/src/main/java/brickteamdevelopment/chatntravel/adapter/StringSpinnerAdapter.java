@@ -65,7 +65,7 @@ public class StringSpinnerAdapter extends BaseAdapter {
                     login_spinner_item, parent, false);
             view.setTag("NON_DROPDOWN");
         }
-        TextView textView = (TextView) view.findViewById(R.id.textView_nation);
+        TextView textView = (TextView) view.findViewById(R.id.txvNation);
         textView.setText(getTitle(position));
         return view;
     }
