@@ -1,27 +1,20 @@
 package brickteamdevelopment.chatntravel.adapter;
 
 import android.content.Context;
-import android.support.annotation.DrawableRes;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 
 import brickteamdevelopment.chatntravel.R;
 import brickteamdevelopment.chatntravel.helper.Utility;
 import brickteamdevelopment.chatntravel.model.MessageItem;
-import brickteamdevelopment.chatntravel.model.UserItem;
 
 
 public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapter.MyViewHolder> {
@@ -135,8 +128,8 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
 
-            messageText     =   (TextView)itemView.findViewById(R.id.textView_messageText);
-            messageTime     =   (TextView)itemView.findViewById(R.id.textView_messageTime);
+            messageText     =   (TextView)itemView.findViewById(R.id.messageText);
+            messageTime     =   (TextView)itemView.findViewById(R.id.messageTime);
             messageState    =   (TextView)itemView.findViewById(R.id.messageState);
         }
 

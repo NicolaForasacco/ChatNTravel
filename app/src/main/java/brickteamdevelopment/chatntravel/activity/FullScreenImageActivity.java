@@ -40,12 +40,12 @@ public class FullScreenImageActivity  extends AppCompatActivity {
         db                                  =   new SQLiteHandler(getApplicationContext());
         pref =   new PreferencesManager(getApplicationContext());
         AppConfig.ProfileType profileType   =   (AppConfig.ProfileType)getIntent().getExtras().get(AppConfig.PROFILE_TYPE_TAG);
-        imgv_image =   (ImageView)findViewById(R.id.full_image);
+        imgv_image =   (ImageView)findViewById(R.id.fullImage);
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
             // se l'utente da visualizzare è quello loggato
-            (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
+            (findViewById(R.id.progressBar)).setVisibility(View.GONE);
             user = db.getUserDetails(pref.loggedUser());
         }else {
 
@@ -92,7 +92,7 @@ public class FullScreenImageActivity  extends AppCompatActivity {
 
                     if ( ! error) {
 
-                        (findViewById(R.id.progress_bar)).setVisibility(View.GONE);
+                        (findViewById(R.id.progressBar)).setVisibility(View.GONE);
 
                         String image = jObj.getString(SQLiteHandler.KEY_IMAGE);
                         user.setImage(image);

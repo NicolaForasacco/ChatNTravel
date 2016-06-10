@@ -12,7 +12,6 @@
         android:gravity="center"
         android:padding="10dp"
         android:textSize="15dp"
-        android:text="test"
         android:layout_gravity="center"
         android:textColor="@color/colorPrimary"
         android:background="@color/windowBackground"/>

@@ -95,8 +95,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         toolbar     =   (Toolbar)findViewById(R.id.toolbar);
         lyt_progress =   (LinearLayout)findViewById(R.id.progress);
-        lyt_search =   (RelativeLayout)findViewById(R.id.search_layout);
-        fab =   (FloatingActionButton)findViewById(R.id.fabBtn);
+        lyt_search =   (RelativeLayout)findViewById(R.id.lytSearch);
+        fab =   (FloatingActionButton)findViewById(R.id.fab);
 
         setSupportActionBar(toolbar);
         toolbar.setTitle(R.string.app_name);
@@ -127,7 +127,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         this.showProfileList();
 
-        edt_search = (EditText)findViewById(R.id.edt_search);
+        edt_search = (EditText)findViewById(R.id.edtSearch);
         edt_search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s,
@@ -155,7 +155,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             public void afterTextChanged(Editable s) {}
         });
 
-        findViewById(R.id.btn_cancel).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btnCancel).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 hideSearchElements();
@@ -184,7 +184,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showChatList(){
 
-        rv_chats =   (RecyclerView)findViewById(R.id.chat_list);
+        rv_chats =   (RecyclerView)findViewById(R.id.chatList);
         chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
                                                     db.getChatList(),
                                                     R.layout.user_row_layout);
@@ -201,7 +201,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showProfileList(){
 
-        rv_profiles =   (RecyclerView)findViewById(R.id.chat_list);
+        rv_profiles =   (RecyclerView)findViewById(R.id.chatList);
         profileListAdapter  =   new ProfilesListAdapter(getApplicationContext(),
                                                         Collections.EMPTY_LIST,
                                                         R.layout.user_row_layout);
