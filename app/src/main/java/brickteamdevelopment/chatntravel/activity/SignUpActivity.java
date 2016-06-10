@@ -46,7 +46,7 @@ public class SignUpActivity extends AppCompatActivity {
         db      =   new SQLiteHandler(getApplicationContext());
         session =   new SessionManager(getApplicationContext());
 
-        ((Button)findViewById(R.id.login)).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.login).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(getApplicationContext(), LoginActivity.class));
@@ -81,7 +81,8 @@ public class SignUpActivity extends AppCompatActivity {
      */
     public void signUp(final String email,final String pwd){
 
-        final String name = email.substring(0, email.indexOf("@"));    // Come nome inizialmente viene messo la parte della mail che identifica il nome utente
+        // come nome inizialmente viene messo la parte della mail che identifica il nome utente
+        final String name = email.substring(0, email.indexOf("@"));
 
         dialog.setMessage("Signing up");
         dialog.show();
@@ -111,6 +112,7 @@ public class SignUpActivity extends AppCompatActivity {
                                     email);
 
                         Intent intent = new Intent(SignUpActivity.this, EditProfileActivity.class);
+                        // si indica che è il primo edit del profilo
                         intent.putExtra(AppConfig.IS_FIRST_EDIT_TAG,true);
 
                         startActivityForResult(intent,1);
@@ -147,6 +149,8 @@ public class SignUpActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if(requestCode == 1){
             if(resultCode == Activity.RESULT_OK){
+
+                // se l'utente ha finito di modificare il suo profilo
                 startActivity(new Intent(SignUpActivity.this,MainActivity.class));
                 finish();
             }
