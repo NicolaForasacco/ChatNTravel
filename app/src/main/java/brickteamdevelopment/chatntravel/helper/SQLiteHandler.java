@@ -44,7 +44,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     public  static final String KEY_VISITED           = "visited";
     public  static final String KEY_COUNTRY           = "country";
 
-    private static final String KEY_MESSAGE_ID        = "mid";
+    public static final String KEY_MESSAGE_ID         = "mid";
     public  static final String KEY_MESSAGE_TEXT      = "text";
     public  static final String KEY_SENDED_AT         = "sendedAt";
     public  static final String KEY_SENDER            = "idSender";

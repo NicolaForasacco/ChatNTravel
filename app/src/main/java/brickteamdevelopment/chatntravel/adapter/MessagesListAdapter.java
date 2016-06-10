@@ -46,11 +46,6 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
         mOnItemCLickListener = onItemClickListener;
     }
 
-    public void delete(int position) {
-        data.remove(position);
-        notifyItemRemoved(position);
-    }
-
     public void setSended(int idMessage){
         for(int i = 0; i < data.size(); i++)
             if(data.get(i).getIdMessage() == idMessage)
@@ -86,9 +81,11 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     public void onBindViewHolder(MyViewHolder holder, int position) {
 
         MessageItem current = data.get(position);
-        if(current.getIdSender() != current.getIdChat()) // Se il messaggio è stato inviato dall'utente 
-            if(current.getSended())  // Se è stato spedito
-               holder.messageState.setText(context.getResources().getString(R.string.delivered));
+        if(current.getIdSender() != current.getIdChat())
+            // Se il messaggio è stato inviato dall'utente
+            if(current.getSended())
+                // Se è stato spedito
+                holder.messageState.setText(context.getResources().getString(R.string.delivered));
 
         holder.messageText.setText(current.getText());
         holder.messageTime.setText(Utility.getTimeStamp(current.getSendedAt()));
@@ -102,8 +99,10 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
            return 0;
     }
 
+    /*
     public View getView(int position, View convertView, ViewGroup parent) {
         MyViewHolder holder;
+
         if(convertView == null){
 
             convertView         =   LayoutInflater.from(context).inflate(R.layout.message_sent_row, null);
@@ -117,7 +116,7 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
             holder = (MyViewHolder) convertView.getTag();
 
         return holder.itemView;
-    }
+    }*/
 
 
     @Override

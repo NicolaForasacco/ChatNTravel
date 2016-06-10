@@ -68,6 +68,7 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
+
     public void login(final String email,final String pwd){
 
         dialog.setMessage("Logging");
@@ -87,14 +88,14 @@ public class LoginActivity extends AppCompatActivity {
                         JSONObject user     =   jObj.getJSONObject("user");
 
                         UserItem userItem       =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
-                                user.getString(SQLiteHandler.KEY_NAME),
-                                user.getString(SQLiteHandler.KEY_COUNTRY),
-                                user.getString(SQLiteHandler.KEY_DESCRIPTION),
-                                user.getString(SQLiteHandler.KEY_JOB),
-                                user.getString(SQLiteHandler.KEY_VISITED),
-                                null,
-                                user.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                (user.isNull(SQLiteHandler.KEY_BYEAR)) ? user.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+                                                                    user.getString(SQLiteHandler.KEY_NAME),
+                                                                    user.getString(SQLiteHandler.KEY_COUNTRY),
+                                                                    user.getString(SQLiteHandler.KEY_DESCRIPTION),
+                                                                    user.getString(SQLiteHandler.KEY_JOB),
+                                                                    user.getString(SQLiteHandler.KEY_VISITED),
+                                                                    null,
+                                                                    user.getString(SQLiteHandler.KEY_THUMBNAIL),
+                                                                    (user.isNull(SQLiteHandler.KEY_BYEAR)) ? user.getInt(SQLiteHandler.KEY_BYEAR) : 0);
 
 
 
