@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="brickteamdevelopment.chatntravel" >
+    package="brickteamdevelopment.chatntravel">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE"/>
 
     <!-- START Added for GCM -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <permission
         android:name="brickteamdevelopment.chatntravel.permission.C2D_MESSAGE"
         android:protectionLevel="signature" />
@@ -17,57 +19,53 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/MyMaterialTheme" >
+        android:theme="@style/MyMaterialTheme">
         <activity
             android:name=".activity.MainActivity"
-            android:label="@string/app_name" >
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity android:name=".activity.ProfileActivity"
+        <activity
+            android:name=".activity.ProfileActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustPan">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activity.MainActivity"/>
+                android:value=".activity.MainActivity" />
         </activity>
-
-        <activity android:name=".activity.LoginActivity"
-            android:launchMode="singleTop"
+        <activity
+            android:name=".activity.LoginActivity"
             android:label=""
-            android:windowSoftInputMode="adjustPan">
-        </activity>
-
-        <activity android:name=".activity.ChatActivity"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustPan"></activity>
+        <activity
+            android:name=".activity.ChatActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activity.MainActivity"/>
+                android:value=".activity.MainActivity" />
         </activity>
-
-        <activity android:name=".activity.SignUpActivity"
+        <activity
+            android:name=".activity.SignUpActivity"
             android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustPan">
-        </activity>
-
-        <activity android:name=".activity.FullScreenImageActivity"
+            android:windowSoftInputMode="adjustPan"></activity>
+        <activity
+            android:name=".activity.FullScreenImageActivity"
             android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustPan">
-        </activity>
-
-        <activity android:name=".activity.EditProfileActivity"
+            android:windowSoftInputMode="adjustPan"></activity>
+        <activity
+            android:name=".activity.EditProfileActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="stateUnchanged|adjustResize">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value=".activity.ProfileActivity"/>
+                android:value=".activity.ProfileActivity" />
         </activity>
-
 
         <!-- END Added for GCM -->
 
@@ -90,7 +88,6 @@
                 <action android:name="com.google.android.c2dm.intent.RECEIVE" />
             </intent-filter>
         </service>
-
         <service
             android:name=".gcm.IDListenerService"
             android:exported="false">
@@ -98,7 +95,6 @@
                 <action android:name="com.google.android.gms.iid.InstanceID" />
             </intent-filter>
         </service>
-
         <service
             android:name=".gcm.GcmIntentService"
             android:exported="false">
@@ -108,7 +104,7 @@
         </service>
 
         <!-- END Added for GCM -->
-
+        <activity android:name=".activity.SettingsActivity"></activity>
     </application>
 
 </manifest>

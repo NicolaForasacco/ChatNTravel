@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     private EditText                            edt_search;
 
     private RecyclerView                        rv_chats,
-                                                rv_profiles;
+            rv_profiles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -137,7 +137,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-            
+
                 //  nel caso in cui il testo cambi e non sia vuoto inizia la ricerca
                 rv_chats.setVisibility(View.INVISIBLE);
                 if (s.length() != 0) {
@@ -186,8 +186,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         rv_chats =   (RecyclerView)findViewById(R.id.chatList);
         chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
-                                                    db.getChatList(),
-                                                    R.layout.user_row_layout);
+                db.getChatList(),
+                R.layout.user_row_layout);
 
         chatListAdapter.setOnItemCLickListener(this);
 
@@ -203,8 +203,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         rv_profiles =   (RecyclerView)findViewById(R.id.chatList);
         profileListAdapter  =   new ProfilesListAdapter(getApplicationContext(),
-                                                        Collections.EMPTY_LIST,
-                                                        R.layout.user_row_layout);
+                Collections.EMPTY_LIST,
+                R.layout.user_row_layout);
 
         profileListAdapter.setOnItemCLickListener(this);
 
@@ -244,10 +244,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                                 JSONObject user =   users.getJSONObject(i);
                                 UserItem u      =   new UserItem(user.getInt(SQLiteHandler.KEY_USER_ID),
-                                                                    user.getString(SQLiteHandler.KEY_NAME),
-                                                                    user.getString(SQLiteHandler.KEY_COUNTRY),
-                                                                    user.getString(SQLiteHandler.KEY_THUMBNAIL)
-                                                                    );
+                                        user.getString(SQLiteHandler.KEY_NAME),
+                                        user.getString(SQLiteHandler.KEY_COUNTRY),
+                                        user.getString(SQLiteHandler.KEY_THUMBNAIL)
+                                );
                                 profileListAdapter.insert(u);
                             }
 
@@ -260,7 +260,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                         } else {
                             lyt_progress.setVisibility(View.GONE);
-                                ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
+                            ToastManager.handleToast(getApplicationContext(), jObj.getString("error_msg"));
                         }
                     }else{
 
@@ -289,8 +289,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             }
         };
         AppController.getInstance().addToRequestQueue(strReq,
-                                                        AppConfig.SEARCH_TAG,
-                                                        getApplicationContext());
+                AppConfig.SEARCH_TAG,
+                getApplicationContext());
     }
 
     @Override
@@ -324,10 +324,16 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                 Utility.startActivityTransition(MainActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
                 break;
+            case R.id.settings:
+
+                super.onOptionsItemSelected(item);
+                startActivity(new Intent(getApplicationContext(),SettingsActivity.class));
+
+                break;
         }
         return true;
     }
-    
+
     /*
      * Evento chiamato quando avviene un click sulla lista mostrata
      * Se la lista mostrata è quella dei risultati di ricerca(isUserSearching) si chiama un'activity per mostrare il profilo dell'utente
@@ -368,8 +374,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                     new Pair<View, String>(view.findViewById(R.id.img),         "transition_image")
             );
             ActivityCompat.startActivity(MainActivity.this,
-                                            intent,
-                                            options.toBundle());
+                    intent,
+                    options.toBundle());
         }
     }
 
@@ -454,15 +460,15 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             if (apiAvailability.isUserResolvableError(resultCode)) {
 
                 apiAvailability.getErrorDialog(this,
-                                                resultCode,
-                                                9000
-                                                ).show();
+                        resultCode,
+                        9000
+                ).show();
             }else {
 
                 Toast.makeText(getApplicationContext(),
-                                "This device is not supported. Google Play Services not installed!",
-                                Toast.LENGTH_LONG
-                                ).show();
+                        "This device is not supported. Google Play Services not installed!",
+                        Toast.LENGTH_LONG
+                ).show();
                 finish();
             }
             return false;

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        android:title="Notifications">
+
+        <SwitchPreference
+            android:title="Receive Notifications"
+            android:summary="@string/activated"
+            android:key="notification"
+            android:defaultValue="true" />
+
+        <SwitchPreference
+            android:title="Notification Ringtone"
+            android:summary="@string/activated"
+            android:key="ringtone"
+            android:defaultValue="true" />
+
+        <SwitchPreference
+            android:title="Vibrate"
+            android:summary="@string/activated"
+            android:key="vibration"
+            android:defaultValue="true" />
+
+        <SwitchPreference
+            android:title="Led light"
+            android:summary="@string/activated"
+            android:key="led"
+            android:defaultValue="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -21,6 +21,8 @@
     <string name="place_visited">place visited</string>
     <string name="country">Country</string>
     <string name="year_of_birth">Year of birth</string>
+    <string name="activated">Activated</string>
+    <string name="deactivated">Deactivated</string>
 
     <string-array name="Country">
         <item>Andorra</item>
