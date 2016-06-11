@@ -4,10 +4,13 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.content.LocalBroadcastManager;
 
@@ -147,93 +150,103 @@ public class MyGcmPushReceiver extends GcmListenerService {
      */
     private void showNotification(String message, int idChat){
 
-        int numeroTotMessaggi                       =   0;
-        int numeroTotChat                           =   0;
+        if(pref.isNotificationShown()) {
+            int numeroTotMessaggi = 0;
+            int numeroTotChat = 0;
 
-        List<ChatItem> chatList                     =   db.getChatList();
+            List<ChatItem> chatList = db.getChatList();
 
-        NotificationManager notificationManager     =   (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        CharSequence contentTitle                   =   getString(R.string.app_name);
-        CharSequence contentText                    =   "";
-        Uri sound                                   =   RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        NotificationCompat.InboxStyle inbox         =   new NotificationCompat.InboxStyle ();
+            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            CharSequence contentTitle = getString(R.string.app_name);
+            CharSequence contentText = "";
+            NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle();
 
-        //si controllano tutte le chat
-        for(int i = 0; i < chatList.size(); i++){
-        
-            int newMessages = pref.getNotificationNumber(chatList.get(i).getIdRecipient());
+            //si controllano tutte le chat
+            for (int i = 0; i < chatList.size(); i++) {
 
-            // se nella chat corrente c'è più di un messaggio non letto
-            // si aggiunge una riga all'inbox
-            if(newMessages > 0){
+                int newMessages = pref.getNotificationNumber(chatList.get(i).getIdRecipient());
 
-                inbox.addLine(chatList.get(i).getRecipientName()
-                                + ": "
-                                + chatList.get(i).getLastMessage());
-                            
-                numeroTotMessaggi += newMessages;
-                numeroTotChat ++;
-            }
-        }
+                // se nella chat corrente c'è più di un messaggio non letto
+                // si aggiunge una riga all'inbox
+                if (newMessages > 0) {
 
-        Intent resultIntent;
-        if(numeroTotChat < 2){
+                    inbox.addLine(chatList.get(i).getRecipientName()
+                            + ": "
+                            + chatList.get(i).getLastMessage());
 
-            // se i messaggi non letti sono di una sola chat al click della notifica verrà aperta la chat
-            resultIntent = new Intent(this, ChatActivity.class);
-            resultIntent.putExtra(SQLiteHandler.KEY_USER_ID, idChat);
-        }else{
-            // i messaggi sono di più chat quindi al click della notifica verrà aperta la main activity
-            resultIntent = new Intent(this, MainActivity.class);
-        }
-
-        PendingIntent resultPendingIntent = PendingIntent.getActivity(this,
-                                                                        0,
-                                                                        resultIntent,
-                                                                        PendingIntent.FLAG_ONE_SHOT);
-
-        if(numeroTotChat < 2){
-            // i messaggi appartengono a una sola chat
-            if(numeroTotMessaggi < 2){
-                // il messaggio è solo uno quindi viene mostrato
-                contentText = message;
-            }
-            else{
-                //i messaggi sono più di uno quindi viene mostrata la loro quantità
-                inbox.setSummaryText(numeroTotMessaggi 
-                                        + " "
-                                        + getString(R.string.messages));
-            }
-        }else {
-            // i messaggi appartengono a più chat quindi vengono mostrate il numero di chat diverse a cui appartengono i messaggi e il numero totale di messaggi
-            inbox.setSummaryText(numeroTotMessaggi
-                                    + " "
-                                    + getString(R.string.messages_in)
-                                    + " "
-                                    + numeroTotChat
-                                    + " "
-                                    + getString(R.string.chats));
-        }
-
-        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
-                                                .setSmallIcon(R.drawable.hoc)
-                                                .setContentTitle(contentTitle)
-                                                .setContentText(contentText)
-                                                .setContentIntent(resultPendingIntent)
-                                                .setSound(sound)
-                                                .setStyle(inbox);
-
-        // se i messaggi vengono da un'unica chat viene mostrata la thumbnail dell'utente
-        if(numeroTotChat < 2){
-            for(int i = 0; i < chatList.size(); i++){
-                if(idChat == chatList.get(i).getIdRecipient()){
-                    Bitmap bitmap = Utility.getBitmap(chatList.get(i).getThumbnail());
-                    mBuilder.setLargeIcon(bitmap);
+                    numeroTotMessaggi += newMessages;
+                    numeroTotChat++;
                 }
             }
-        }
 
-        notificationManager.notify(1, mBuilder.build());
+            Intent resultIntent;
+            if (numeroTotChat < 2) {
+
+                // se i messaggi non letti sono di una sola chat al click della notifica verrà aperta la chat
+                resultIntent = new Intent(this, ChatActivity.class);
+                resultIntent.putExtra(SQLiteHandler.KEY_USER_ID, idChat);
+            } else {
+                // i messaggi sono di più chat quindi al click della notifica verrà aperta la main activity
+                resultIntent = new Intent(this, MainActivity.class);
+            }
+
+            PendingIntent resultPendingIntent = PendingIntent.getActivity(this,
+                    0,
+                    resultIntent,
+                    PendingIntent.FLAG_ONE_SHOT);
+
+            if (numeroTotChat < 2) {
+                // i messaggi appartengono a una sola chat
+                if (numeroTotMessaggi < 2) {
+                    // il messaggio è solo uno quindi viene mostrato
+                    contentText = message;
+                } else {
+                    //i messaggi sono più di uno quindi viene mostrata la loro quantità
+                    inbox.setSummaryText(numeroTotMessaggi
+                            + " "
+                            + getString(R.string.messages));
+                }
+            } else {
+                // i messaggi appartengono a più chat quindi vengono mostrate il numero di chat diverse a cui appartengono i messaggi e il numero totale di messaggi
+                inbox.setSummaryText(numeroTotMessaggi
+                        + " "
+                        + getString(R.string.messages_in)
+                        + " "
+                        + numeroTotChat
+                        + " "
+                        + getString(R.string.chats));
+            }
+
+            NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
+                    .setSmallIcon(R.drawable.hoc)
+                    .setContentTitle(contentTitle)
+                    .setContentText(contentText)
+                    .setContentIntent(resultPendingIntent)
+                    .setStyle(inbox);
+
+            if(pref.isRingtoneActivated())
+                mBuilder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+
+            if(pref.isVibrationActivated())
+                mBuilder.setVibrate(new long[] { 500, 500});
+
+            if(pref.isLedActivated())
+                mBuilder.setLights(Color.CYAN, 3000, 3000);
+
+
+
+            // se i messaggi vengono da un'unica chat viene mostrata la thumbnail dell'utente
+            if (numeroTotChat < 2) {
+                for (int i = 0; i < chatList.size(); i++) {
+                    if (idChat == chatList.get(i).getIdRecipient()) {
+                        Bitmap bitmap = Utility.getBitmap(chatList.get(i).getThumbnail());
+                        mBuilder.setLargeIcon(bitmap);
+                    }
+                }
+            }
+
+            notificationManager.notify(1, mBuilder.build());
+        }
     }
 
     /*

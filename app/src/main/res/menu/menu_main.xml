@@ -3,4 +3,5 @@
     xmlns:tools="http://schemas.android.com/tools" tools:context=".MainActivity">
 
     <item android:id="@+id/profile" android:title="Profile" />
+    <item android:id="@+id/settings" android:title="Settings" />
 </menu>

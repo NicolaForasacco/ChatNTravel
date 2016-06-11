@@ -2,6 +2,7 @@ package brickteamdevelopment.chatntravel.helper;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
 
 public class PreferencesManager {
 
@@ -16,10 +17,14 @@ public class PreferencesManager {
     private static final String PREF_NAME          = "ChatNTravelLogin";
     private static final String KEY_USER_ID        = "uid";
     private static final String KEY_IS_LOGGEDIN    = "isLoggedIn";
+    public static final String KEY_LED             = "led";
+    public static final String KEY_RINGTONE        = "ringtone";
+    public static final String KEY_VIBRATION       = "vibration";
+    public static final String KEY_NOTIFICATION    = "notification";
 
     public PreferencesManager(Context context) {
         this._context    = context;
-        pref             = _context.getSharedPreferences(PREF_NAME, PRIVATE_MODE);
+        pref             = PreferenceManager.getDefaultSharedPreferences(_context);//_context.getSharedPreferences(PREF_NAME, PRIVATE_MODE);
         editor           = pref.edit();
     }
 
@@ -70,4 +75,12 @@ public class PreferencesManager {
     public int loggedUser(){
         return pref.getInt(KEY_USER_ID, -1);
     }
+
+    public boolean isNotificationShown(){ return pref.getBoolean(KEY_NOTIFICATION, true);}
+
+    public boolean isRingtoneActivated() { return pref.getBoolean(KEY_RINGTONE,true); }
+
+    public boolean isVibrationActivated(){ return pref.getBoolean(KEY_VIBRATION,true); }
+
+    public boolean isLedActivated(){ return pref.getBoolean(KEY_LED,true); }
 }
