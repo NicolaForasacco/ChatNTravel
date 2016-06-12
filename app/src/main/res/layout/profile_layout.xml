@@ -80,13 +80,13 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Job: " />
+                            android:text="@string/job_" />
 
                         <TextView
                             android:id="@+id/job"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="No info available"
+                            android:text="@string/no_info_available"
                             android:textStyle="bold"
                             android:textColor="@color/black"
                             android:textSize="15dp" />
@@ -122,7 +122,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Description:"
+                        android:text="@string/description_"
 
                         android:textStyle="bold"
                         android:layout_margin="5dp"
@@ -131,7 +131,7 @@
 
                     <TextView
                         android:id="@+id/description"
-                        android:text="No info available"
+                        android:text="@string/no_info_available"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_margin="5dp"/>
@@ -161,13 +161,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Age: " />
+                        android:text="@string/age_" />
 
                     <TextView
                         android:id="@+id/age"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="No info available"
+                        android:text="@string/no_info_available"
                         android:textStyle="bold"
                         android:textColor="@color/black"
                         android:textSize="13dp" />
@@ -196,11 +196,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Places visited: " />
+                        android:text="@string/places_visited_" />
 
                     <TextView
                         android:id="@+id/visited"
-                        android:text="No info available"
+                        android:text="@string/no_info_available"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textStyle="bold"

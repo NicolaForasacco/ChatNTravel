@@ -54,14 +54,14 @@
             android:layout_weight="5"
             android:padding="5dp"
             android:background="@drawable/search_background"
-            android:hint="Write message"
+            android:hint="@string/write_message"
             android:textColorHint="@color/colorDivider"
             android:textSize="20dp" />
 
         <TextView
             android:id="@+id/send"
             android:layout_width="0dp"
-            android:text="Send"
+            android:text="@string/send"
             android:gravity="center"
             android:layout_height="wrap_content"
             android:layout_weight="1"
