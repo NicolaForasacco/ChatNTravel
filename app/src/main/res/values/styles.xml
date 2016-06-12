@@ -18,8 +18,10 @@
 
     <style name="ActionBar" parent="@style/ThemeOverlay.AppCompat.ActionBar">
         <item name="titleTextColor">@color/colorAccent</item>
-        <item name="android:background">@color/windowBackground</item>
         <item name="colorControlNormal">@color/colorAccent</item>
+        <item name="android:itemBackground">@null</item>
+        <item name="android:background">@color/windowBackground</item>
     </style>
+
 
 </resources>
