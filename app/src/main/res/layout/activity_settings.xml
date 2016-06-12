@@ -26,6 +26,7 @@
         android:background="?android:attr/listDivider"/>
 
     <LinearLayout
+        android:id="@+id/about"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -45,6 +46,7 @@
         android:background="?android:attr/listDivider"/>
 
     <LinearLayout
+        android:id="@+id/deleteAccount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -64,6 +66,7 @@
         android:background="?android:attr/listDivider"/>
 
     <LinearLayout
+        android:id="@+id/logout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 

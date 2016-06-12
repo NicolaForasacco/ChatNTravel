@@ -146,7 +146,7 @@ public class SignUpActivity extends AppCompatActivity {
         if(requestCode == 1){
             if(resultCode == Activity.RESULT_OK){
 
-                // se l'utente ha finito di modificare il suo profilo
+                // se l'utente ha finito di modificare il suo profilo viene chiusa questa activity e fatta partire quella principale
                 startActivity(new Intent(SignUpActivity.this,MainActivity.class));
                 finish();
             }

@@ -15,6 +15,8 @@ public class AppConfig {
 
     public static String TAG                =   "tag";
     public static String SIGNUP_TAG         =   "signup";
+    public static String DELETE_USER_TAG    =   "deleteUser";
+
     public static String LOGIN_TAG          =   "login";
     public static String SEARCH_TAG         =   "search";
     public static String GET_DETAILS_TAG    =   "getUserDetails";
