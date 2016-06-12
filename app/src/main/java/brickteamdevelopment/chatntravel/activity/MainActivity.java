@@ -401,6 +401,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
 
+                        pref.removeNotification(chatListAdapter.data.get(position).getIdRecipient());
                         db.deleteChat(chatListAdapter.data.get(position).getIdRecipient());
                         showChatList();
                     }

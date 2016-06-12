@@ -44,7 +44,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:textColor="@android:color/darker_gray"
-                    android:text="Ultimo mex"
                     android:textSize="10dp" />
 
             </LinearLayout>
@@ -76,7 +75,6 @@
                     android:layout_marginTop="5dp"
                     android:layout_marginRight="5dp"
                     android:textColor="@android:color/darker_gray"
-                    android:text=""
                     android:textSize="10dp"/>
 
             </LinearLayout>

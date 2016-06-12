@@ -151,6 +151,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
     private void showNotification(String message, int idChat){
 
         if(pref.isNotificationShown()) {
+
             int numeroTotMessaggi = 0;
             int numeroTotChat = 0;
 
