@@ -1,17 +1,38 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
-import android.support.v4.app.FragmentActivity;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.support.v7.widget.Toolbar;
-import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import brickteamdevelopment.chatntravel.R;
+import brickteamdevelopment.chatntravel.helper.AppConfig;
+import brickteamdevelopment.chatntravel.helper.AppController;
 import brickteamdevelopment.chatntravel.helper.PreferencesManager;
+import brickteamdevelopment.chatntravel.helper.ProgressDialogManager;
+import brickteamdevelopment.chatntravel.helper.SQLiteHandler;
+import brickteamdevelopment.chatntravel.helper.ToastManager;
+import brickteamdevelopment.chatntravel.helper.Utility;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -21,17 +42,37 @@ public class SettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        pref                    =   new PreferencesManager(getApplicationContext());
-        Toolbar toolbar         =   (Toolbar) findViewById(R.id.toolbar);
+        pref = new PreferencesManager(getApplicationContext());
 
-        setSupportActionBar(toolbar);
+        setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
 
-        // Display the fragment as the main content
+        // viene mostrato il fragment delle impostazioni
         getFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsFragment())
                 .commit();
+
+        (findViewById(R.id.about)).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showAboutAlert();
+            }
+        });
+
+        (findViewById(R.id.logout)).setOnClickListener(new View.OnClickListener()  {
+            @Override
+            public void onClick(View v) {
+                showLogoutAlert();
+            }
+        });
+
+        (findViewById(R.id.deleteAccount)).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showDeleteAccountAlert();
+            }
+        });
     }
 
     public static class SettingsFragment extends PreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -42,6 +83,7 @@ public class SettingsActivity extends AppCompatActivity {
 
             addPreferencesFromResource(R.xml.settings);
 
+            // si impostano i summary delle varie impostazione in base ai dati precedentemente salvati nelle sharedPreference
             if(pref.isVibrationActivated())
                 findPreference(PreferencesManager.KEY_VIBRATION).setSummary(getResources().getString(R.string.activated));
             else
@@ -73,6 +115,7 @@ public class SettingsActivity extends AppCompatActivity {
 
                 Preference pref = findPreference(key);
 
+                // se l'impostazione è true quindi attivata viene mostrato la stringa activated altrimenti quella deactivated
                 if(sharedPreferences.getBoolean(key,true))
                     pref.setSummary(getResources().getString(R.string.activated));
                 else
@@ -95,5 +138,139 @@ public class SettingsActivity extends AppCompatActivity {
                     .getSharedPreferences()
                     .unregisterOnSharedPreferenceChangeListener(this);
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        Utility.startActivityTransition(SettingsActivity.this, AppConfig.ACTIVITY_CLOSING);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+
+        switch (id) {
+            case android.R.id.home:
+
+                super.onOptionsItemSelected(item);
+                this.finish();
+                Utility.startActivityTransition(SettingsActivity.this, AppConfig.ACTIVITY_CLOSING);
+                break;
+        }
+        return true;
+    }
+
+    public void showAboutAlert(){
+        new AlertDialog.Builder(SettingsActivity.this)
+                .setTitle("About")
+                .setMessage("App created by Nicola Forasacco")
+                .setIcon(R.mipmap.ic_launcher)
+                .show();
+    }
+
+    public void showLogoutAlert(){
+        new AlertDialog.Builder(SettingsActivity.this)
+                .setTitle("Logout")
+                .setMessage("Are you sure you want to logout?")
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+
+                        deleteAllAppData();
+                    }
+                })
+                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // non accade niente
+                    }
+                })
+                .setIcon(android.R.drawable.ic_dialog_info)
+                .show();
+    }
+
+    public void showDeleteAccountAlert(){
+        new AlertDialog.Builder(SettingsActivity.this)
+                .setTitle("Delete your account")
+                .setMessage("Are you sure you want to delete your account?")
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+
+                        deleteAccount();
+                    }
+                })
+                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // non accade niente
+                    }
+                })
+                .setIcon(android.R.drawable.ic_dialog_info)
+                .show();
+    }
+
+    /*
+     * Metodo che :
+     * - elimina le sharedpreferences
+     * - elimina tutti i dati contenuti nel db
+     * - imposta ritorna il valore 1 alla main acitivity per indicare ad essa che deve essere ricreata
+     * - chiude l'activity corrente
+     */
+    public void deleteAllAppData(){
+
+        pref.logout();
+        new SQLiteHandler(getApplicationContext()).removeAllData();
+
+        Intent returnIntent = new Intent();
+        setResult(Activity.RESULT_OK,returnIntent);
+        finish();
+    }
+
+    /*
+     * Metodo che effettua una richiesta hhtp per eliminare l'account dal server
+     */
+    public void deleteAccount(){
+
+        final ProgressDialogManager dialog  =   new ProgressDialogManager(SettingsActivity.this);
+
+        dialog.setMessage("Deleting your account");
+        dialog.show();
+
+        StringRequest strReq = new StringRequest(Request.Method.POST,
+                AppConfig.URL_SIGNUP, new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+                dialog.hide();
+
+                try {
+                    JSONObject jObj =   new JSONObject(response);
+                    boolean error   =   jObj.getBoolean("error");
+
+                    if (!error)
+                        deleteAllAppData();
+                    else
+                        ToastManager.handleToast(getApplicationContext(),"Error in deleting account");
+
+                } catch (JSONException e) {}
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                ToastManager.handleVolleyToast(getApplicationContext(), error);
+                dialog.hide();
+            }
+        }){
+            @Override
+            protected Map<String,String> getParams(){
+                Map<String, String> params = new HashMap<String, String>();
+
+                params.put(AppConfig.TAG,               AppConfig.DELETE_USER_TAG);
+                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(pref.loggedUser()));
+
+                return params;
+            }
+        };
+
+        AppController.getInstance().addToRequestQueue(strReq,
+                                                        AppConfig.DELETE_USER_TAG,
+                                                        getApplicationContext());
     }
 }

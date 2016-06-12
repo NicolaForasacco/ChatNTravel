@@ -37,10 +37,7 @@ public class PreferencesManager {
     }
 
     public void logout() {
-
-        editor.putBoolean(KEY_IS_LOGGEDIN, false);
-        editor.putInt(KEY_USER_ID, -1);
-        editor.commit();
+        editor.clear().commit();
         return;
     }
 

@@ -66,6 +66,11 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value=".activity.ProfileActivity" />
         </activity>
+        <activity android:name=".activity.SettingsActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".activity.MainActivity" />
+        </activity>
 
         <!-- END Added for GCM -->
 
@@ -104,7 +109,7 @@
         </service>
 
         <!-- END Added for GCM -->
-        <activity android:name=".activity.SettingsActivity"></activity>
+
     </application>
 
 </manifest>

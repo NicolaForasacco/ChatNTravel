@@ -1,7 +1,10 @@
 package brickteamdevelopment.chatntravel.activity;
 
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
@@ -159,7 +162,6 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             @Override
             public void onClick(View v) {
                 hideSearchElements();
-                edt_search.setText("");
             }
         });
     }
@@ -170,6 +172,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
             showChatList();
 
+            edt_search.setText("");
             lyt_search.setVisibility(View.INVISIBLE);
             lyt_progress.setVisibility(View.GONE);
             fab.setVisibility(View.VISIBLE);
@@ -184,10 +187,10 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
      */
     private void showChatList(){
 
-        rv_chats =   (RecyclerView)findViewById(R.id.chatList);
+        rv_chats            =   (RecyclerView)findViewById(R.id.chatList);
         chatListAdapter     =   new ChatListAdapter(getApplicationContext(),
-                db.getChatList(),
-                R.layout.user_row_layout);
+                                                    db.getChatList(),
+                                                    R.layout.user_row_layout);
 
         chatListAdapter.setOnItemCLickListener(this);
 
@@ -327,8 +330,9 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
             case R.id.settings:
 
                 super.onOptionsItemSelected(item);
-                startActivity(new Intent(getApplicationContext(),SettingsActivity.class));
+                startActivityForResult(new Intent(getApplicationContext(),SettingsActivity.class),1);
 
+                Utility.startActivityTransition(MainActivity.this, AppConfig.NEW_ACTIVITY_OPENING);
                 break;
         }
         return true;
@@ -379,8 +383,31 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         }
     }
 
+    /*
+     * Metodo chiamato quando l'utente preme per un tempo prolungato una chat
+     */
     @Override
-    public void onLongItemClick(View view, int position) {}
+    public void onLongItemClick(View view, final int position) {
+
+        //viene chiesto all'utente se vuole eliminare la chat cliccata
+        new AlertDialog.Builder(MainActivity.this)
+                .setTitle("Delete chat")
+                .setMessage("Are you sure you want to delete this chat?")
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+
+                        db.deleteChat(chatListAdapter.data.get(position).getIdRecipient());
+                        showChatList();
+                    }
+                })
+                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // non accade niente
+                    }
+                })
+                .setIcon(android.R.drawable.ic_dialog_info)
+                .show();
+    }
 
     @Override
     protected void onResume() {
@@ -424,6 +451,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
                 TextView textView   =   (TextView)sbView.findViewById(android.support.design.R.id.snackbar_text);
                 textView.setTextColor(Color.WHITE);
                 snackbar.show();
+
             }else{
 
                 //è arrivato un nuovo messaggio
@@ -484,5 +512,17 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
         Intent intent = new Intent(this, GcmIntentService.class);
         intent.putExtra("key", "register");
         startService(intent);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if(requestCode == 1){
+            if(resultCode == Activity.RESULT_OK){
+
+                // se l'utente nell'activity settings ha effettuato il logout o ha eliminato l'account e l'operazione è andata a buon fine
+                // si ricrea l'activity principale per far vedere la schermata di login/singup
+                this.recreate();
+            }
+        }
     }
 }

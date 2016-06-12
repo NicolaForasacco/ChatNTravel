@@ -106,7 +106,6 @@ public class ProfileActivity extends AppCompatActivity {
 
         if(profileType == AppConfig.ProfileType.LOGGED_USER){
 
-            int abc = pref.loggedUser();
             // se l'utente è quello loggato allora si ottengono i dettagli dal db locale
             user = db.getUserDetails(pref.loggedUser());
             showDetails();
@@ -337,6 +336,7 @@ public class ProfileActivity extends AppCompatActivity {
                 startActivity(intent);
 
                 Utility.startActivityTransition(ProfileActivity.this,true);
+                break;
         }
         return true;
     }

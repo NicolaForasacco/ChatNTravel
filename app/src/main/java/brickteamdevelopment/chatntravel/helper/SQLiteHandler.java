@@ -97,12 +97,20 @@ public class SQLiteHandler extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-    /*
+
         db.execSQL("DROP TABLE IF EXISTS " + USERS_TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + GROUPS_TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + USERS_GROUPS_TABLE);
         db.execSQL("DROP TABLE IF EXISTS " + MESSAGES_TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + MESSAGES_GROUPS_TABLE);*/
+        db.execSQL("DROP TABLE IF EXISTS " + CHAT_TABLE);
+
+        onCreate(db);
+    }
+
+    public void removeAllData(){
+        SQLiteDatabase db   =   getWritableDatabase();
+        db.execSQL("DROP TABLE IF EXISTS " + USERS_TABLE);
+        db.execSQL("DROP TABLE IF EXISTS " + MESSAGES_TABLE);
+        db.execSQL("DROP TABLE IF EXISTS " + CHAT_TABLE);
+
         onCreate(db);
     }
 
@@ -474,5 +482,16 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         db.close();
 
         return chatList;
+    }
+
+    /*
+     * Metodo che elimina una chat dal db e tutti i messaggi in essa inviati
+     */
+    public void deleteChat(int chatId){
+        SQLiteDatabase db=getReadableDatabase();
+
+        db.delete(MESSAGES_TABLE, KEY_CHAT_ID + "=?",new String[]{Integer.toString(chatId)});
+        db.delete(CHAT_TABLE, KEY_RECIPIENT + "=?",new String[]{Integer.toString(chatId)});
+        db.delete(USERS_TABLE, KEY_USER_ID + "=?",new String[]{Integer.toString(chatId)});
     }
 }
