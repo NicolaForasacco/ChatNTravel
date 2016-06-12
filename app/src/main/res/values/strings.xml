@@ -21,8 +21,23 @@
     <string name="place_visited">place visited</string>
     <string name="country">Country</string>
     <string name="year_of_birth">Year of birth</string>
+
     <string name="activated">Activated</string>
     <string name="deactivated">Deactivated</string>
+
+    <string name="about_explenation">App created by Nicola Forasacco</string>
+    <string name="about">About</string>
+    <string name="logout_explenation">Are you sure you want to logout? All your data will be deleted from your phone</string>
+    <string name="delete_explenation">Are you sure you want to delete your account? All your data will be removed from the server</string>
+    <string name="logout">Logout</string>
+    <string name="delete_title">Delete account</string>
+    <string name="delete_summary">Delete your account from the server</string>
+    <string name="logout_summary">Logout from the app</string>
+    <string name="led">Led</string>
+    <string name="vibrate">Vibrate</string>
+    <string name="ringtone">Ringtone</string>
+    <string name="notifications">Notifications</string>
+    <string name="deleting">Deleting your account</string>
 
     <string-array name="Country">
         <item>Andorra</item>

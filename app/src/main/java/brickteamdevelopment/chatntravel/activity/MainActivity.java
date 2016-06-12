@@ -24,6 +24,7 @@ import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -170,14 +171,17 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         if(isUserSearching){
 
-            showChatList();
-
             edt_search.setText("");
+
+            InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
+            inputMethodManager.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
+
             lyt_search.setVisibility(View.INVISIBLE);
             lyt_progress.setVisibility(View.GONE);
             fab.setVisibility(View.VISIBLE);
 
             isUserSearching = false;
+            showChatList();
         }
     }
 
@@ -298,6 +302,7 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
     @Override
     public void onBackPressed() {
+
         if(isUserSearching)
             hideSearchElements();
         else

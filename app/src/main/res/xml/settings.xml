@@ -2,31 +2,45 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
     <PreferenceCategory
-        android:title="Notifications">
+        android:title="@string/notifications">
 
         <SwitchPreference
-            android:title="Receive Notifications"
+            android:title="@string/notifications"
             android:summary="@string/activated"
             android:key="notification"
             android:defaultValue="true" />
 
         <SwitchPreference
-            android:title="Notification Ringtone"
-            android:summary="@string/activated"
             android:key="ringtone"
+            android:title="@string/ringtone"
+            android:summary="@string/activated"
             android:defaultValue="true" />
 
         <SwitchPreference
-            android:title="Vibrate"
-            android:summary="@string/activated"
             android:key="vibration"
+            android:title="@string/vibrate"
+            android:summary="@string/activated"
             android:defaultValue="true" />
 
         <SwitchPreference
-            android:title="Led light"
-            android:summary="@string/activated"
             android:key="led"
+            android:title="@string/led"
+            android:summary="@string/activated"
             android:defaultValue="true" />
+
+        <Preference
+            android:key="about"
+            android:title="@string/about"/>
+
+        <Preference
+            android:key="logout"
+            android:title="@string/logout"
+            android:summary="@string/logout_summary" />
+
+        <Preference
+            android:key="delete"
+            android:title="@string/delete_title"
+            android:summary="@string/delete_summary" />
 
     </PreferenceCategory>
 

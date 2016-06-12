@@ -2,17 +2,16 @@ package brickteamdevelopment.chatntravel.activity;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceScreen;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.support.v7.widget.Toolbar;
 import android.view.MenuItem;
-import android.view.View;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -52,27 +51,6 @@ public class SettingsActivity extends AppCompatActivity {
         getFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, new SettingsFragment())
                 .commit();
-
-        (findViewById(R.id.about)).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showAboutAlert();
-            }
-        });
-
-        (findViewById(R.id.logout)).setOnClickListener(new View.OnClickListener()  {
-            @Override
-            public void onClick(View v) {
-                showLogoutAlert();
-            }
-        });
-
-        (findViewById(R.id.deleteAccount)).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showDeleteAccountAlert();
-            }
-        });
     }
 
     public static class SettingsFragment extends PreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -104,6 +82,135 @@ public class SettingsActivity extends AppCompatActivity {
             else
                 findPreference(PreferencesManager.KEY_NOTIFICATION).setSummary(getResources().getString(R.string.deactivated));
         }
+
+        @Override
+        public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
+
+            if(preference.getKey().equals("logout"))
+                showLogoutAlert();
+
+            if(preference.getKey().equals("delete"))
+                showDeleteAccountAlert();
+
+            if(preference.getKey().equals("about"))
+                showAboutAlert();
+
+            return super.onPreferenceTreeClick(preferenceScreen, preference);
+        }
+
+        public void showAboutAlert(){
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.about)
+                    .setMessage(R.string.about_explenation)
+                    .setIcon(R.mipmap.ic_launcher)
+                    .show();
+        }
+
+        public void showLogoutAlert(){
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.logout)
+                    .setMessage(R.string.logout_explenation)
+                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+
+                            deleteAllAppData();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            // non accade niente
+                        }
+                    })
+                    .setIcon(android.R.drawable.ic_dialog_info)
+                    .show();
+        }
+
+        public void showDeleteAccountAlert(){
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.delete_title)
+                    .setMessage(R.string.delete_explenation)
+                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+
+                            deleteAccount();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            // non accade niente
+                        }
+                    })
+                    .setIcon(android.R.drawable.ic_dialog_info)
+                    .show();
+        }
+
+        /*
+         * Metodo che :
+         * - elimina le sharedpreferences
+         * - elimina tutti i dati contenuti nel db
+         * - imposta ritorna il valore 1 alla main acitivity per indicare ad essa che deve essere ricreata
+         * - chiude l'activity corrente
+         */
+        public void deleteAllAppData(){
+
+            pref.logout();
+            new SQLiteHandler(getActivity().getApplicationContext()).removeAllData();
+
+            Intent returnIntent = new Intent();
+            getActivity().setResult(Activity.RESULT_OK,returnIntent);
+            getActivity().finish();
+        }
+
+        /*
+         * Metodo che effettua una richiesta hhtp per eliminare l'account dal server
+         */
+        public void deleteAccount(){
+
+            final ProgressDialogManager dialog  =   new ProgressDialogManager(getActivity());
+
+            dialog.setMessage(getActivity().getString(R.string.deleting));
+            dialog.show();
+
+            StringRequest strReq = new StringRequest(Request.Method.POST,
+                    AppConfig.URL_SIGNUP, new Response.Listener<String>() {
+                @Override
+                public void onResponse(String response) {
+                    dialog.hide();
+
+                    try {
+                        JSONObject jObj =   new JSONObject(response);
+                        boolean error   =   jObj.getBoolean("error");
+
+                        if (!error)
+                            deleteAllAppData();
+                        else
+                            ToastManager.handleToast(getActivity().getApplicationContext(),"Error in deleting account");
+
+                    } catch (JSONException e) {}
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError error) {
+                    ToastManager.handleVolleyToast(getActivity().getApplicationContext(), error);
+                    dialog.hide();
+                }
+            }){
+                @Override
+                protected Map<String,String> getParams(){
+                    Map<String, String> params = new HashMap<String, String>();
+
+                    params.put(AppConfig.TAG,               AppConfig.DELETE_USER_TAG);
+                    params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(pref.loggedUser()));
+
+                    return params;
+                }
+            };
+
+            AppController.getInstance().addToRequestQueue(strReq,
+                    AppConfig.DELETE_USER_TAG,
+                    getActivity().getApplicationContext());
+        }
+
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
@@ -159,118 +266,5 @@ public class SettingsActivity extends AppCompatActivity {
                 break;
         }
         return true;
-    }
-
-    public void showAboutAlert(){
-        new AlertDialog.Builder(SettingsActivity.this)
-                .setTitle("About")
-                .setMessage("App created by Nicola Forasacco")
-                .setIcon(R.mipmap.ic_launcher)
-                .show();
-    }
-
-    public void showLogoutAlert(){
-        new AlertDialog.Builder(SettingsActivity.this)
-                .setTitle("Logout")
-                .setMessage("Are you sure you want to logout?")
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        deleteAllAppData();
-                    }
-                })
-                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // non accade niente
-                    }
-                })
-                .setIcon(android.R.drawable.ic_dialog_info)
-                .show();
-    }
-
-    public void showDeleteAccountAlert(){
-        new AlertDialog.Builder(SettingsActivity.this)
-                .setTitle("Delete your account")
-                .setMessage("Are you sure you want to delete your account?")
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        deleteAccount();
-                    }
-                })
-                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // non accade niente
-                    }
-                })
-                .setIcon(android.R.drawable.ic_dialog_info)
-                .show();
-    }
-
-    /*
-     * Metodo che :
-     * - elimina le sharedpreferences
-     * - elimina tutti i dati contenuti nel db
-     * - imposta ritorna il valore 1 alla main acitivity per indicare ad essa che deve essere ricreata
-     * - chiude l'activity corrente
-     */
-    public void deleteAllAppData(){
-
-        pref.logout();
-        new SQLiteHandler(getApplicationContext()).removeAllData();
-
-        Intent returnIntent = new Intent();
-        setResult(Activity.RESULT_OK,returnIntent);
-        finish();
-    }
-
-    /*
-     * Metodo che effettua una richiesta hhtp per eliminare l'account dal server
-     */
-    public void deleteAccount(){
-
-        final ProgressDialogManager dialog  =   new ProgressDialogManager(SettingsActivity.this);
-
-        dialog.setMessage("Deleting your account");
-        dialog.show();
-
-        StringRequest strReq = new StringRequest(Request.Method.POST,
-                AppConfig.URL_SIGNUP, new Response.Listener<String>() {
-            @Override
-            public void onResponse(String response) {
-                dialog.hide();
-
-                try {
-                    JSONObject jObj =   new JSONObject(response);
-                    boolean error   =   jObj.getBoolean("error");
-
-                    if (!error)
-                        deleteAllAppData();
-                    else
-                        ToastManager.handleToast(getApplicationContext(),"Error in deleting account");
-
-                } catch (JSONException e) {}
-            }
-        }, new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                ToastManager.handleVolleyToast(getApplicationContext(), error);
-                dialog.hide();
-            }
-        }){
-            @Override
-            protected Map<String,String> getParams(){
-                Map<String, String> params = new HashMap<String, String>();
-
-                params.put(AppConfig.TAG,               AppConfig.DELETE_USER_TAG);
-                params.put(SQLiteHandler.KEY_USER_ID,   String.valueOf(pref.loggedUser()));
-
-                return params;
-            }
-        };
-
-        AppController.getInstance().addToRequestQueue(strReq,
-                                                        AppConfig.DELETE_USER_TAG,
-                                                        getApplicationContext());
     }
 }
