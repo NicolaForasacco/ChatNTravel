@@ -219,7 +219,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
             }
 
             NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
-                    .setSmallIcon(R.drawable.hoc)
+                    .setSmallIcon(R.mipmap.ic_launcher)
                     .setContentTitle(contentTitle)
                     .setContentText(contentText)
                     .setContentIntent(resultPendingIntent)

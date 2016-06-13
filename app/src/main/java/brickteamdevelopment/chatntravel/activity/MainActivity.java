@@ -396,8 +396,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
         //viene chiesto all'utente se vuole eliminare la chat cliccata
         new AlertDialog.Builder(MainActivity.this)
-                .setTitle("Delete chat")
-                .setMessage("Are you sure you want to delete this chat?")
+                .setTitle(R.string.delete_chat)
+                .setMessage(R.string.delete_chat_question)
                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
 
@@ -443,8 +443,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                 //è arrivato un intent che indica la mancanza di connessione
                 Snackbar snackbar = Snackbar
-                        .make((findViewById(R.id.coordinator_lyt)), "No internet connection!", Snackbar.LENGTH_INDEFINITE)
-                        .setAction("RETRY", new View.OnClickListener() {
+                        .make((findViewById(R.id.coordinator_lyt)), R.string.internet_error, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, new View.OnClickListener() {
                             @Override
                             public void onClick(View view) {
                                 registerGCM();

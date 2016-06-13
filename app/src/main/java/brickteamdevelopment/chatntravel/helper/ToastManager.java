@@ -11,6 +11,8 @@ import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 
+import brickteamdevelopment.chatntravel.R;
+
 public class ToastManager {
 
     public static void handleToast(Context context,String message){
@@ -23,12 +25,12 @@ public class ToastManager {
     public static void handleVolleyToast(Context context,VolleyError error){
 
         if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-            Toast.makeText(context, "Internet error",
+            Toast.makeText(context, R.string.internet_error,
                     Toast.LENGTH_LONG).show();
         } else if (error instanceof ServerError) {
             //TODO
         } else if (error instanceof NetworkError) {
-            Toast.makeText(context, "Internet error",
+            Toast.makeText(context, R.string.internet_error,
                     Toast.LENGTH_LONG).show();
         } else if (error instanceof ParseError) {
             //TODO
