@@ -462,6 +462,8 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
 
                 //è arrivato un nuovo messaggio
                 Utility.cancelNotification(getApplicationContext());
+
+                Utility.playNotificationSound(getApplicationContext());
                 if( ! isUserSearching)
                     //viene ricreata la lista delle chat in modo da vederle aggiornate
                     showChatList();

@@ -72,6 +72,12 @@
                 android:value=".activity.MainActivity" />
         </activity>
 
+        <receiver android:name=".gcm.NetworkChangeReceiver" >
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+            </intent-filter>
+        </receiver>
+
         <!-- END Added for GCM -->
 
         <receiver

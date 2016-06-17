@@ -62,6 +62,8 @@ public class SignUpActivity extends AppCompatActivity {
                     
                     // se le password immesse sono uguali e la mail ha un formato valido..
                     signUp(email, password);
+                }else{
+                    ToastManager.handleToast(getApplicationContext(),getString(R.string.invalid_mail_password));
                 }
             }
         });
@@ -114,7 +116,7 @@ public class SignUpActivity extends AppCompatActivity {
                         startActivityForResult(intent,1);
 
                     } else {
-                        ToastManager.handleToast(getApplicationContext(),"Wrong email or password");
+                        ToastManager.handleToast(getApplicationContext(),"Email already exists");
                     }
                 } catch (JSONException e) {}
             }

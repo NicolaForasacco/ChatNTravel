@@ -51,6 +51,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     public  static final String KEY_RECIPIENT         = "idRecipient";
     private static final String KEY_LAST_MESSAGE      = "lastMessage";
     private static final String KEY_LAST_MESSAGE_DATE = "lastSendedAt";
+    private static final String KEY_IS_SENDED         = "isSended";
 
     public SQLiteHandler(Context context) {
         super(context, 
@@ -77,12 +78,13 @@ public class SQLiteHandler extends SQLiteOpenHelper {
                 + KEY_COUNTRY+" TEXT "+ ")";
         db.execSQL(CREATE_USERS_TABLE);
  
-        String CREATE_MESSAGE_TABLE = "CREATE TABLE "+MESSAGES_TABLE+"("
-                +KEY_MESSAGE_ID+" INTEGER PRIMARY KEY, "
-                +KEY_MESSAGE_TEXT+" TEXT ,"
-                +KEY_CHAT_ID+" INTEGER ,"
-                +KEY_SENDER+" INTEGER,"
-                +KEY_SENDED_AT+" TEXT ,"
+        String CREATE_MESSAGE_TABLE = "CREATE TABLE " + MESSAGES_TABLE+"("
+                +KEY_MESSAGE_ID + " INTEGER PRIMARY KEY, "
+                +KEY_MESSAGE_TEXT + " TEXT ,"
+                +KEY_CHAT_ID + " INTEGER ,"
+                +KEY_SENDER + " INTEGER,"
+                +KEY_SENDED_AT + " TEXT ,"
+                +KEY_IS_SENDED + " INTEGER DEFAULT 0,"
                 +" FOREIGN KEY "+"("+KEY_CHAT_ID+")"+" REFERENCES "+CHAT_TABLE+"("+KEY_RECIPIENT+")"+ ")";
         db.execSQL(CREATE_MESSAGE_TABLE);
 
@@ -426,16 +428,62 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         while (cursor.moveToNext()) {
             //Per ogni messaggio presente si aggiunge un nuovo oggetto MessageItem alla lista
             messageList.add(new MessageItem(
-                            cursor.getInt(cursor.getColumnIndex(    KEY_MESSAGE_ID)),
-                            cursor.getString(cursor.getColumnIndex( KEY_MESSAGE_TEXT)),
-                            cursor.getString(cursor.getColumnIndex( KEY_SENDED_AT)),
-                            cursor.getInt(cursor.getColumnIndex(    KEY_SENDER)),
+                            cursor.getInt(cursor.getColumnIndex(KEY_MESSAGE_ID)),
+                            cursor.getString(cursor.getColumnIndex(KEY_MESSAGE_TEXT)),
+                            cursor.getString(cursor.getColumnIndex(KEY_SENDED_AT)),
+                            cursor.getInt(cursor.getColumnIndex(KEY_SENDER)),
                             idChat,
-                            true));
+                            cursor.getInt(cursor.getColumnIndex(KEY_IS_SENDED))==1));
         }
 
         db.close();
         return messageList;
+    }
+
+    public List<MessageItem> getUnsendedMessages(){
+        List<MessageItem> messageList   =   new ArrayList<MessageItem>();
+        SQLiteDatabase db   =   getWritableDatabase();
+        String query        =   "SELECT * FROM "
+                + MESSAGES_TABLE
+                + " WHERE "
+                + KEY_IS_SENDED + "=?";
+
+        Cursor cursor       =   db.rawQuery(query,
+                new String[]{
+                        String.valueOf(0)
+                });
+        cursor.moveToFirst();
+
+        while (cursor.moveToNext()) {
+            //Per ogni messaggio presente si aggiunge un nuovo oggetto MessageItem alla lista
+            messageList.add(new MessageItem(
+                    cursor.getInt(cursor.getColumnIndex(KEY_MESSAGE_ID)),
+                    cursor.getString(cursor.getColumnIndex(KEY_MESSAGE_TEXT)),
+                    cursor.getString(cursor.getColumnIndex(KEY_SENDED_AT)),
+                    cursor.getInt(cursor.getColumnIndex(KEY_SENDER)),
+                    cursor.getInt(cursor.getColumnIndex(KEY_CHAT_ID)),
+                    cursor.getInt(cursor.getColumnIndex(KEY_IS_SENDED))==1));
+        }
+
+        db.close();
+        return messageList;
+    }
+
+    public void setMessageSended(int idMessage){
+
+        SQLiteDatabase db       = getWritableDatabase();
+        ContentValues values    = new ContentValues();
+
+        values.put(KEY_IS_SENDED,1);
+
+        db.update(MESSAGES_TABLE,
+                values,
+                KEY_MESSAGE_ID + "=?",
+                new String[]{
+                        Integer.toString(idMessage)
+                });
+
+        db.close();
     }
 
     public ChatItem getChat(int idRecipient){

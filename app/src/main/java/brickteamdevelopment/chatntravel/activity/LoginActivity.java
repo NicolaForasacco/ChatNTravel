@@ -91,9 +91,9 @@ public class LoginActivity extends AppCompatActivity {
                                                                     user.getString(SQLiteHandler.KEY_DESCRIPTION),
                                                                     user.getString(SQLiteHandler.KEY_JOB),
                                                                     user.getString(SQLiteHandler.KEY_VISITED),
-                                                                    null,
+                                                                    user.getString(SQLiteHandler.KEY_IMAGE),
                                                                     user.getString(SQLiteHandler.KEY_THUMBNAIL),
-                                                                    (user.isNull(SQLiteHandler.KEY_BYEAR)) ? user.getInt(SQLiteHandler.KEY_BYEAR) : 0);
+                                                                    (!user.isNull(SQLiteHandler.KEY_BYEAR)) ? user.getInt(SQLiteHandler.KEY_BYEAR) : 0);
 
 
 
@@ -110,7 +110,7 @@ public class LoginActivity extends AppCompatActivity {
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {
-                        ToastManager.handleToast(getApplicationContext(),"Wrong email or password");
+                        ToastManager.handleToast(getApplicationContext(),getString(R.string.invalid_mail_password));
                     }
                 } catch (JSONException e) {}
             }
