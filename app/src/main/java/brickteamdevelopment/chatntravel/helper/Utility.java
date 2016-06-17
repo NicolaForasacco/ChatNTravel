@@ -9,6 +9,8 @@ import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.media.ExifInterface;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.util.Base64;
@@ -245,5 +247,15 @@ public class Utility {
     public static void cancelNotification(Context context){
         NotificationManager notifManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
         notifManager.cancelAll();
+    }
+
+    public static void playNotificationSound(Context context){
+        try {
+            Uri notification = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            Ringtone r = RingtoneManager.getRingtone(context, notification);
+            r.play();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

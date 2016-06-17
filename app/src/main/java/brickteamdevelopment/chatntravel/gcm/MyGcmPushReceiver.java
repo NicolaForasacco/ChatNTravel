@@ -23,6 +23,7 @@ import com.google.android.gms.gcm.GcmListenerService;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.security.spec.ECField;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,46 +43,48 @@ import brickteamdevelopment.chatntravel.model.UserItem;
 public class MyGcmPushReceiver extends GcmListenerService {
 
     private static final String TAG = MyGcmPushReceiver.class.getSimpleName();
-    private SQLiteHandler       db;
-    private PreferencesManager  pref;
+    private static SQLiteHandler       db;
+    private static PreferencesManager  pref;
+    private static Context context;
 
     @Override
-    public void onMessageReceived(String from, Bundle bundle) {
+    public synchronized void onMessageReceived(String from, Bundle bundle) {
 
         String data         =   bundle.getString("data");
         String message      =   "";
         String sendedAt     =   "";
         int idSender        =   -1;
 
-
         try {
-            JSONObject obj  =   new JSONObject(data);
-            message         =   obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
-            idSender        =   obj.getInt(SQLiteHandler.KEY_SENDER);
-            sendedAt        =   obj.getString(SQLiteHandler.KEY_SENDED_AT);
+            JSONObject obj = new JSONObject(data);
+            message = obj.getString(SQLiteHandler.KEY_MESSAGE_TEXT);
+            idSender = obj.getInt(SQLiteHandler.KEY_SENDER);
+            sendedAt = obj.getString(SQLiteHandler.KEY_SENDED_AT);
+        } catch (JSONException e) {
+        }
 
-        } catch (JSONException e) {}
+        context = getApplicationContext();
+        db = new SQLiteHandler(context);
+        pref = new PreferencesManager(context);
 
-        db              =   new SQLiteHandler(getApplicationContext());
-        pref =   new PreferencesManager(getApplicationContext());
-
-        if(db.isUserExists(idSender) && db.isChatExists(idSender)){
+        if (db.isUserExists(idSender) && db.isChatExists(idSender)) {
 
             // se il mittente del messaggio è un utente conosciuto
             db.insertMessage(idSender,
-                            idSender,
-                            message,
-                            sendedAt);
-                             
+                    idSender,
+                    message,
+                    sendedAt);
+
             pref.addNotification(idSender);
 
             showNotification(message, idSender);
             sendMessageIntent();
-        }else{
+
+        } else {
             // se il mittente è sconosciuto si effettua una richiesta http per ottenere info su di esso
             getUserDetails(idSender,
-                            message,
-                            sendedAt);
+                    message,
+                    sendedAt);
         }
     }
 
@@ -128,7 +131,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                ToastManager.handleVolleyToast(getApplicationContext(),error);
+                ToastManager.handleVolleyToast(context,error);
             }
         }) {
             @Override
@@ -142,7 +145,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
         AppController.getInstance().addToRequestQueue(strReq, 
                                                     tag_string_req, 
-                                                    getApplicationContext());
+                                                    context);
     }
 
     /*
@@ -167,7 +170,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
                 int newMessages = pref.getNotificationNumber(chatList.get(i).getIdRecipient());
 
-                // se nella chat corrente c'è più di un messaggio non letto
+                // se nella chat corrente c'è almeno un messaggio non letto
                 // si aggiunge una riga all'inbox
                 if (newMessages > 0) {
 
@@ -191,23 +194,41 @@ public class MyGcmPushReceiver extends GcmListenerService {
                 resultIntent = new Intent(this, MainActivity.class);
             }
 
-            PendingIntent resultPendingIntent = PendingIntent.getActivity(this,
+            PendingIntent resultPendingIntent = PendingIntent.getActivity(context,
                     0,
                     resultIntent,
                     PendingIntent.FLAG_ONE_SHOT);
 
             if (numeroTotChat < 2) {
+
                 // i messaggi appartengono a una sola chat
+
+
+                contentTitle = db.getChat(idChat).getRecipientName();
+
                 if (numeroTotMessaggi < 2) {
                     // il messaggio è solo uno quindi viene mostrato
                     contentText = message;
+
                 } else {
+                    contentText = numeroTotMessaggi
+                            + " "
+                            + getString(R.string.messages);
+
                     //i messaggi sono più di uno quindi viene mostrata la loro quantità
                     inbox.setSummaryText(numeroTotMessaggi
                             + " "
                             + getString(R.string.messages));
                 }
             } else {
+                contentText = numeroTotMessaggi
+                        + " "
+                        + getString(R.string.messages_in)
+                        + " "
+                        + numeroTotChat
+                        + " "
+                        + getString(R.string.chats);
+
                 // i messaggi appartengono a più chat quindi vengono mostrate il numero di chat diverse a cui appartengono i messaggi e il numero totale di messaggi
                 inbox.setSummaryText(numeroTotMessaggi
                         + " "
@@ -218,7 +239,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
                         + getString(R.string.chats));
             }
 
-            NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
+            NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context)
                     .setSmallIcon(R.mipmap.ic_launcher)
                     .setContentTitle(contentTitle)
                     .setContentText(contentText)
@@ -255,6 +276,6 @@ public class MyGcmPushReceiver extends GcmListenerService {
      */
     private void sendMessageIntent() {
         Intent intent = new Intent("message");
-        LocalBroadcastManager.getInstance(this).sendBroadcast(intent);
+        LocalBroadcastManager.getInstance(context).sendBroadcast(intent);
     }
 }

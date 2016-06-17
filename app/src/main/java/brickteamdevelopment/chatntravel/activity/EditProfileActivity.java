@@ -320,6 +320,9 @@ public class EditProfileActivity extends AppCompatActivity {
                 if (!user.imageIsNotNull())
                     user.setImage("");
 
+                if(!user.thumbnailIsNotNull())
+                    user.setThumbnail("");
+
                 user.setName(((EditText)findViewById(R.id.name)).getText().toString());
                 user.setDescription(((EditText)findViewById(R.id.description)).getText().toString());
                 user.setJob(((EditText)findViewById(R.id.job)).getText().toString());

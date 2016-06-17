@@ -86,8 +86,14 @@ public class GcmIntentService extends IntentService {
 
                         Intent registrationComplete = new Intent(AppConfig.SENT_TOKEN_TO_SERVER);
                         LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(registrationComplete);
+                    }else{
+                        Intent noInternet = new Intent(AppConfig.NO_INTERNET_CONNECTION);
+                        LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(noInternet);
                     }
-                } catch (JSONException e) {}
+                } catch (JSONException e) {
+                    Intent noInternet = new Intent(AppConfig.NO_INTERNET_CONNECTION);
+                    LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(noInternet);
+                }
             }
         }, new Response.ErrorListener() {
 

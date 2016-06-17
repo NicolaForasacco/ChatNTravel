@@ -39,12 +39,6 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
         mOnItemCLickListener = onItemClickListener;
     }
 
-    public void setSended(int idMessage){
-        for(int i = 0; i < data.size(); i++)
-            if(data.get(i).getIdMessage() == idMessage)
-                data.get(i).setSended(true);
-    }
-
     public int insert(MessageItem m){
         if(data.size() == 0){
             data = new ArrayList<MessageItem>();
@@ -74,11 +68,14 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
     public void onBindViewHolder(MyViewHolder holder, int position) {
 
         MessageItem current = data.get(position);
+
         if(current.getIdSender() != current.getIdChat())
             // Se il messaggio è stato inviato dall'utente
             if(current.getSended())
                 // Se è stato spedito
                 holder.messageState.setText(context.getResources().getString(R.string.delivered));
+        else
+                holder.messageState.setText(context.getResources().getString(R.string.waiting_delivery));
 
         holder.messageText.setText(current.getText());
         holder.messageTime.setText(Utility.getTimeStamp(current.getSendedAt()));
@@ -91,25 +88,6 @@ public class MessagesListAdapter extends RecyclerView.Adapter<MessagesListAdapte
         else
            return 0;
     }
-
-    /*
-    public View getView(int position, View convertView, ViewGroup parent) {
-        MyViewHolder holder;
-
-        if(convertView == null){
-
-            convertView         =   LayoutInflater.from(context).inflate(R.layout.message_sent_row, null);
-            holder              =   new MyViewHolder(convertView);
-            holder.messageText  =   (TextView)convertView.findViewById(R.id.textView_messageText);
-            holder.messageTime  =   (TextView)convertView.findViewById(R.id.textView_messageTime);
-            holder.messageState =   (TextView)convertView.findViewById(R.id.messageState);
-            convertView.setTag("holder");
-        }
-        else
-            holder = (MyViewHolder) convertView.getTag();
-
-        return holder.itemView;
-    }*/
 
     @Override
     public int getItemCount() {

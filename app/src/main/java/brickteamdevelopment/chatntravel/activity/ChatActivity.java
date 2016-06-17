@@ -4,6 +4,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.support.v4.content.LocalBroadcastManager;
 import android.support.v7.app.AppCompatActivity;
@@ -107,9 +110,10 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
         idChat = user.getIdUser();
 
-        showMessageList();
         componentInit();
         showChatDetails();
+        showMessageList();
+        getUserDetails(idChat);
     }
 
     /*
@@ -117,7 +121,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
      */
     private void showMessageList(){
 
-        rcv_messages =   (RecyclerView)findViewById(R.id.messagesList);
+        rcv_messages        =   (RecyclerView)findViewById(R.id.messagesList);
         messageListAdapter  =   new MessagesListAdapter(getApplicationContext(), db.getChatMessages(idChat));
 
         messageListAdapter.setOnItemCLickListener(this);
@@ -213,9 +217,14 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     boolean error   =   jObj.getBoolean("error");
 
                     if (!error) {
-                        
-                        messageListAdapter.setSended(jObj.getInt(SQLiteHandler.KEY_MESSAGE_ID));
+
+                        db.setMessageSended(jObj.getInt(SQLiteHandler.KEY_MESSAGE_ID));
+
+                        messageListAdapter.data = db.getChatMessages(idChat);
                         messageListAdapter.notifyDataSetChanged();
+                        rcv_messages.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+
+                        Utility.playNotificationSound(getApplicationContext());
                     }
                 } catch (JSONException e) {}
             }
@@ -279,7 +288,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     JSONObject jObj = new JSONObject(response);
                     boolean error = jObj.getBoolean("error");
                     if (!error) {
-                        UserItem user       =   new UserItem(idUser,
+                        user       =   new UserItem(idUser,
                                                             jObj.getString(SQLiteHandler.KEY_NAME),
                                                             jObj.getString(SQLiteHandler.KEY_COUNTRY),
                                                             jObj.getString(SQLiteHandler.KEY_DESCRIPTION),
@@ -324,10 +333,14 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     protected void onResume() {
         super.onResume();
 
+        // si rimuovono le notifiche rimaste in sospeso per questa chat
+        pref.removeNotification(idChat);
+
         Utility.cancelNotification(getApplicationContext());
 
         showChatDetails();
-        getUserDetails(user.getIdUser());
+        showMessageList();
+        getUserDetails(idChat);
 
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter("message"));
     }
@@ -343,6 +356,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
             messageListAdapter.data = db.getChatMessages(idChat);
             messageListAdapter.notifyDataSetChanged();
             rcv_messages.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+            Utility.playNotificationSound(getApplicationContext());
         }
     };
 

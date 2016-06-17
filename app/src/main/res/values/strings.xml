@@ -51,6 +51,7 @@
     <string name="delete_chat_question">Are you sure you want to delete this chat?</string>
     <string name="internet_error">Internet error</string>
     <string name="retry">RETRY</string>
+    <string name="invalid_mail_password">Invalid mail or password</string>
 
     <string-array name="Country">
         <item>Andorra</item>
