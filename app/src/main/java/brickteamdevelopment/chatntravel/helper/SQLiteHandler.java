@@ -345,7 +345,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
      * creare un utente e una chat per il destinatario se non presente
      * inserire il messaggio nel DB
     */
-    public int insertMessage(int idSender, UserItem recipient, String message, String date){
+    public int insertMessage(int idSender, UserItem recipient, String message, String date,Boolean sended){
 
         SQLiteDatabase db   =   getWritableDatabase();
         String query        =   "SELECT * FROM "
@@ -375,7 +375,8 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         int lastMessageId = insertMessage(idSender,
                                             recipient.getIdUser(),
                                             message, 
-                                            date);
+                                            date,
+                                            sended);
         updateChat(recipient.getIdUser(),
                     message, 
                     date);
@@ -386,7 +387,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     /*
      * Metodo che inserisce nel db il messaggio passato come parametro
      */
-    public int insertMessage(int idSender, int chatId, String message, String date){
+    public int insertMessage(int idSender, int chatId, String message, String date,Boolean sended){
 
         SQLiteDatabase db       =   getWritableDatabase();
         ContentValues values    =   new ContentValues();
@@ -395,6 +396,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         values.put(KEY_MESSAGE_TEXT,    message);
         values.put(KEY_SENDED_AT,       date);
         values.put(KEY_SENDER,          idSender);
+        values.put(KEY_IS_SENDED,       (sended) ? 1 : 0);
 
         db.insert(MESSAGES_TABLE, 
                     null,
@@ -441,6 +443,7 @@ public class SQLiteHandler extends SQLiteOpenHelper {
     }
 
     public List<MessageItem> getUnsendedMessages(){
+
         List<MessageItem> messageList   =   new ArrayList<MessageItem>();
         SQLiteDatabase db   =   getWritableDatabase();
         String query        =   "SELECT * FROM "
