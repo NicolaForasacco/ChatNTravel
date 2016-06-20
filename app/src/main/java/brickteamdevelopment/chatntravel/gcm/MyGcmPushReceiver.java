@@ -73,7 +73,8 @@ public class MyGcmPushReceiver extends GcmListenerService {
             db.insertMessage(idSender,
                     idSender,
                     message,
-                    sendedAt);
+                    sendedAt,
+                    true);
 
             pref.addNotification(idSender);
 
@@ -117,7 +118,8 @@ public class MyGcmPushReceiver extends GcmListenerService {
                         db.insertMessage(idUser,
                                         user,
                                         message,
-                                        sendedAt);
+                                        sendedAt,
+                                        true);
                                         
                         pref.addNotification(idUser);
 

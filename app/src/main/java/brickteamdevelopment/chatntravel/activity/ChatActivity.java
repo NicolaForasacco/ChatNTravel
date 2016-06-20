@@ -14,6 +14,7 @@ import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -152,7 +153,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         edt_message             =   (EditText)findViewById(R.id.message);
         txv_name                =   (TextView)findViewById(R.id.name);
         txv_country             =   (TextView)findViewById(R.id.country);
-        imgv_chatThumbnail =   (ImageView)findViewById(R.id.image);
+        imgv_chatThumbnail      =   (ImageView)findViewById(R.id.image);
 
         findViewById(R.id.lytChatInfo).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -184,7 +185,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                     int lastMessageId       =   db.insertMessage(idUser,
                                                                     user,
                                                                     message,
-                                                                    strDate);
+                                                                    strDate,
+                                                                    false);
 
                     MessageItem messageItem =   new MessageItem(lastMessageId,
                                                                 message,
@@ -385,4 +387,6 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
     @Override
     public void onLongItemClick(View view, int position) {}
+
+
 }
