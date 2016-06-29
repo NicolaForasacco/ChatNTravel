@@ -332,9 +332,24 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
 
+        if(getIntent().getExtras().getInt("notificationIdChat",0) != idChat && getIntent().getExtras().getInt("notificationIdChat",0) !=0) {
+            idChat = getIntent().getExtras().getInt("notificationIdChat", 0);
+            user    =   db.getUserDetails(idChat);
+
+            if(user == null)
+                user    =   new UserItem();
+
+            user.setIdUser(idChat);
+        }
         // si rimuovono le notifiche rimaste in sospeso per questa chat
         pref.removeNotification(idChat);
 
@@ -342,8 +357,8 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
         showChatDetails();
         showMessageList();
-        getUserDetails(idChat);
 
+        getUserDetails(idChat);
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, new IntentFilter("message"));
     }
 

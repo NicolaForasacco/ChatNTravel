@@ -394,25 +394,27 @@ public class MainActivity extends AppCompatActivity implements ChatListAdapter.O
     @Override
     public void onLongItemClick(View view, final int position) {
 
-        //viene chiesto all'utente se vuole eliminare la chat cliccata
-        new AlertDialog.Builder(MainActivity.this)
-                .setTitle(R.string.delete_chat)
-                .setMessage(R.string.delete_chat_question)
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
+        if( ! isUserSearching) {
+            //viene chiesto all'utente se vuole eliminare la chat cliccata
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle(R.string.delete_chat)
+                    .setMessage(R.string.delete_chat_question)
+                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
 
-                        pref.removeNotification(chatListAdapter.data.get(position).getIdRecipient());
-                        db.deleteChat(chatListAdapter.data.get(position).getIdRecipient());
-                        showChatList();
-                    }
-                })
-                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // non accade niente
-                    }
-                })
-                .setIcon(android.R.drawable.ic_dialog_info)
-                .show();
+                            pref.removeNotification(chatListAdapter.data.get(position).getIdRecipient());
+                            db.deleteChat(chatListAdapter.data.get(position).getIdRecipient());
+                            showChatList();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            // non accade niente
+                        }
+                    })
+                    .setIcon(android.R.drawable.ic_dialog_info)
+                    .show();
+        }
     }
 
     @Override
