@@ -190,7 +190,7 @@ public class MyGcmPushReceiver extends GcmListenerService {
 
                 // se i messaggi non letti sono di una sola chat al click della notifica verrà aperta la chat
                 resultIntent = new Intent(this, ChatActivity.class);
-                resultIntent.putExtra(SQLiteHandler.KEY_USER_ID, idChat);
+                resultIntent.putExtra("notificationIdChat", idChat);
             } else {
                 // i messaggi sono di più chat quindi al click della notifica verrà aperta la main activity
                 resultIntent = new Intent(this, MainActivity.class);
@@ -199,7 +199,9 @@ public class MyGcmPushReceiver extends GcmListenerService {
             PendingIntent resultPendingIntent = PendingIntent.getActivity(context,
                     0,
                     resultIntent,
-                    PendingIntent.FLAG_ONE_SHOT);
+                    PendingIntent.FLAG_UPDATE_CURRENT);
+
+            resultIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
             if (numeroTotChat < 2) {
 

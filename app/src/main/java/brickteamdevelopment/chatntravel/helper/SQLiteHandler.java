@@ -449,13 +449,14 @@ public class SQLiteHandler extends SQLiteOpenHelper {
         String query        =   "SELECT * FROM "
                 + MESSAGES_TABLE
                 + " WHERE "
-                + KEY_IS_SENDED + "=?";
+                + KEY_IS_SENDED + "!=?";
+
+
 
         Cursor cursor       =   db.rawQuery(query,
                 new String[]{
-                        String.valueOf(0)
+                        String.valueOf(1)
                 });
-        cursor.moveToFirst();
 
         while (cursor.moveToNext()) {
             //Per ogni messaggio presente si aggiunge un nuovo oggetto MessageItem alla lista
