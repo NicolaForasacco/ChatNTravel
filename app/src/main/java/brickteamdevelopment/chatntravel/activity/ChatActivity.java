@@ -13,6 +13,8 @@ import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
@@ -155,6 +157,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
         txv_country             =   (TextView)findViewById(R.id.country);
         imgv_chatThumbnail      =   (ImageView)findViewById(R.id.image);
 
+
         findViewById(R.id.lytChatInfo).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -168,6 +171,21 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
                 startActivity(intent);
                 Utility.startActivityTransition(ChatActivity.this, true);
             }
+        });
+
+        edt_message.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                if(messageListAdapter.getItemCount()>0){
+                    rcv_messages.smoothScrollToPosition(messageListAdapter.getItemCount() - 1);
+                }
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {}
         });
 
         findViewById(R.id.send).setOnClickListener(new View.OnClickListener() {
@@ -350,6 +368,7 @@ public class ChatActivity extends AppCompatActivity implements MessagesListAdapt
 
             user.setIdUser(idChat);
         }
+
         // si rimuovono le notifiche rimaste in sospeso per questa chat
         pref.removeNotification(idChat);
 
