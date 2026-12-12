@@ -1,7 +1,21 @@
-.gradle
-/local.properties
-/.idea/workspace.xml
-/.idea/libraries
+# IDE & Editor files
+.idea/
+*.iml
+.vscode/
+
+# Gradle & Android build outputs
+.gradle/
+build/
+**/build/
+captures/
+local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+*.jks
+*.keystore
+
+# OS generated files
 .DS_Store
-/build
-/captures
+Thumbs.db
